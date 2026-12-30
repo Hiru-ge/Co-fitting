@@ -78,6 +78,15 @@ class UserManager(BaseUserManager):
         )
         EmailService.send_email_change_confirmation_email(user, new_email, confirmation_link)
 
+    def is_email_registered(self, email):
+        """そのメールアドレスのアカウントがあるか"""
+        return self.filter(email=email).exists()
+
+    @staticmethod
+    def send_already_registered_notice(email):
+        """登録済みのアドレスが指定されたことを、そのアドレス宛に知らせる"""
+        EmailService.send_already_registered_email(email)
+
     @staticmethod
     def change_user_password(user, new_password, request=None):
         """ユーザーのパスワードを変更し、ログアウト処理を行う"""

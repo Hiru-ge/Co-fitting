@@ -78,8 +78,11 @@ def email_change_request(request):
             new_email = form.cleaned_data["email"]
             user = request.user
 
-            # メールアドレス変更確認メールを送信
-            User.objects.send_email_change_confirmation(user, new_email, request)
+            # 使用済みかどうかで応答を変えない
+            if User.objects.is_email_registered(new_email):
+                User.objects.send_already_registered_notice(new_email)
+            else:
+                User.objects.send_email_change_confirmation(user, new_email, request)
 
             messages.success(request, "確認メールを送信しました。新しいメールアドレスの受信ボックスを確認してください。")
             return redirect("mypage")

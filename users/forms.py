@@ -110,14 +110,7 @@ class EmailChangeForm(forms.Form):
         max_length=255,
         widget=forms.EmailInput(attrs={"class": "form-control"})
     )
-
-    def clean_email(self):
-        email = self.cleaned_data["email"]
-        if email:
-            # メールアドレスの重複チェック
-            if User.objects.filter(email=email).exists():
-                raise forms.ValidationError("このメールアドレスは既に使用されています")
-        return email
+    # 使用済みかどうかはここで検査しない。エラーを返すと登録の有無が分かるため
 
 
 class PasswordChangeForm(forms.Form):

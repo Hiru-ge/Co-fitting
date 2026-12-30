@@ -199,8 +199,12 @@ class EmailChangeTestCase(BaseTestCase):
         create_test_user(username='otheruser', email='taken@example.com', password='password123')
 
         response = self.client.post(self.email_change_url, {'email': 'taken@example.com'})
-        self.assertEqual(response.status_code, 400)  # エラーレスポンス
-        # モーダル形式では、エラーメッセージはJavaScriptで表示されるため、レスポンス内容のチェックは不要
+
+        # 未使用のアドレスと同じ応答を返し、確認リンクではなく通知を送る
+        self.assertRedirects(response, reverse('mypage'), fetch_redirect_response=False)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].subject, 'このメールアドレスは登録済みです')
+        self.assertNotIn('http', mail.outbox[0].body)
 
     def test_invalid_confirmation_link(self):
         """無効な確認リンクにアクセスした場合の挙動をテスト"""
@@ -571,7 +575,7 @@ class UserFormTestCase(BaseTestCase):
         self.assertTrue(form.is_valid())
 
     def test_email_change_form_duplicate_email(self):
-        """重複するメールアドレスでメール変更フォームがエラーを返すことをテスト"""
+        """使用済みのメールアドレスでもフォームのエラーにしない"""
         from .forms import EmailChangeForm
 
         form_data = {
@@ -579,8 +583,7 @@ class UserFormTestCase(BaseTestCase):
         }
 
         form = EmailChangeForm(data=form_data)
-        self.assertFalse(form.is_valid())
-        self.assertIn('email', form.errors)
+        self.assertTrue(form.is_valid())
 
     def test_signup_form_save_method(self):
         """サインアップフォームのsaveメソッドが正しく動作することをテスト"""

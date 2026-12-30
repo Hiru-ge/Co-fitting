@@ -52,3 +52,15 @@ class EmailService:
             "このリンクは一度しか使用できませんのでご注意ください。"
         )
         send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [new_email])
+
+    @staticmethod
+    def send_already_registered_email(email):
+        """登録済みのアドレスで登録や変更が申請されたことを知らせる"""
+        subject = "このメールアドレスは登録済みです"
+        message = (
+            "Co-fittingで、このメールアドレスを使う申請がありました。\n\n"
+            "このアドレスはすでに登録されているため、何も変更していません。\n"
+            "ご本人の場合は、ログインするか、パスワード再設定をご利用ください。\n\n"
+            "心当たりがない場合は、このメールを無視してください。"
+        )
+        send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [email])
