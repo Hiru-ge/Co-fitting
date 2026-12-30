@@ -2,6 +2,7 @@ from django.contrib.auth.views import LogoutView
 from django.contrib.auth.views import PasswordResetView, PasswordResetConfirmView
 from django.urls import path, reverse_lazy
 from . import views
+from .forms import CaptchaPasswordResetForm
 from django.views.generic import TemplateView
 
 app_name = 'users'
@@ -19,6 +20,7 @@ urlpatterns = [
 
     path('password_reset/', PasswordResetView.as_view(
         template_name='users/password_reset.html',
+        form_class=CaptchaPasswordResetForm,
         success_url=reverse_lazy('users:password_reset_done'),
         email_template_name='users/password_reset_email.html'), name='password_reset'),
     path('password_reset/done/', views.password_reset_done_redirect, name='password_reset_done'),

@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, UserCreationForm
 from .models import User
 from django_recaptcha.fields import ReCaptchaField
 from django_recaptcha.widgets import ReCaptchaV2Checkbox
@@ -20,6 +20,15 @@ class LoginForm(AuthenticationForm):
             if field_name == 'captcha':
                 continue
             field.widget.attrs["class"] = "form-control"
+
+
+class CaptchaPasswordResetForm(PasswordResetForm):
+    """メールの連続送信を防ぐため、reCAPTCHAを足したパスワード再設定フォーム"""
+    captcha = ReCaptchaField(widget=ReCaptchaV2Checkbox(
+        attrs={
+            'data-theme': 'dark',
+        }
+    ))
 
 
 class SignUpForm(UserCreationForm):

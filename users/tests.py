@@ -339,6 +339,7 @@ class PasswordChangeTestCase(BaseTestCase):
         self.assertTrue(self.user.check_password("anotherpassword123"))
 
 
+@override_settings(RECAPTCHA_TESTING=True)
 class PasswordResetTestCase(BaseTestCase):
     def setUp(self):
         """テスト用ユーザー作成・有効化 & ログイン"""
@@ -346,11 +347,16 @@ class PasswordResetTestCase(BaseTestCase):
         self.user = create_test_user()
         login_test_user(self, user=self.user)
         self.password_reset_url = reverse("users:password_reset")
+        patcher = patch("django_recaptcha.fields.client.submit",
+                        return_value=RecaptchaResponse(is_valid=True))
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def test_user_can_password_reset(self):
         """正常にパスワードリセットができるかテスト"""
         response = self.client.post(self.password_reset_url, {
             'email': 'test@example.com',
+            'g-recaptcha-response': 'PASSED',
         })
         self.assertRedirects(response, reverse('users:password_reset_done'), fetch_redirect_response=False)
 
@@ -372,9 +378,20 @@ class PasswordResetTestCase(BaseTestCase):
         """存在しないメールアドレスでリクエストしても、メールが送信されないことを確認"""
         response = self.client.post(self.password_reset_url, {
             'email': 'nonexistent@example.com',
+            'g-recaptcha-response': 'PASSED',
         })
         self.assertRedirects(response, reverse('users:password_reset_done'), fetch_redirect_response=False)  # 成功時と同じリダイレクトが起こる
         self.assertEqual(len(mail.outbox), 0)  # メールが送信されていないことを確認
+
+    def test_password_reset_without_captcha_sends_no_mail(self):
+        """reCAPTCHAに応答していないリクエストではメールを送らない"""
+        response = self.client.post(self.password_reset_url, {
+            'email': 'test@example.com',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('captcha', response.context['form'].errors)
+        self.assertEqual(len(mail.outbox), 0)
 
 
 class AccountDeleteTestCase(BaseTestCase):
@@ -625,10 +642,15 @@ class UserViewsIntegrationTestCase(BaseTestCase):
             # サインアップ成功後は確認メール送信完了ページにリダイレクトされる
             self.assertEqual(response.status_code, 302)
 
-    def test_password_reset_redirect_after_successful_request(self):
+    @override_settings(RECAPTCHA_TESTING=True)
+    @patch("django_recaptcha.fields.client.submit")
+    def test_password_reset_redirect_after_successful_request(self, mocked_submit):
         """パスワードリセット成功後のリダイレクトが正しいことをテスト"""
+        mocked_submit.return_value = RecaptchaResponse(is_valid=True)
+
         response = self.client.post(reverse('users:password_reset'), {
-            'email': 'test@example.com'
+            'email': 'test@example.com',
+            'g-recaptcha-response': 'PASSED',
         })
 
         # パスワードリセット成功後は完了ページにリダイレクトされる
