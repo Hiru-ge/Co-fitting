@@ -144,6 +144,17 @@ class LoginTestCase(BaseTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "メールアドレスまたはパスワードが正しくありません")
 
+    def test_login_without_captcha_does_not_check_password(self):
+        """reCAPTCHAに応答していないリクエストではパスワードを照合しない"""
+        with patch("django.contrib.auth.forms.authenticate") as mocked_authenticate:
+            response = self.client.post(self.login_url, {
+                'username': 'test@example.com',
+                'password': 'securepassword123',
+            })
+
+        self.assertEqual(response.status_code, 200)
+        mocked_authenticate.assert_not_called()
+
     @patch("django_recaptcha.fields.client.submit")
     def test_inactive_user_cannot_login(self, mocked_submit):
         """無効化されたユーザーはログインできないことをテスト"""

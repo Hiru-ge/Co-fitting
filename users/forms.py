@@ -22,6 +22,13 @@ class LoginForm(AuthenticationForm):
                 continue
             field.widget.attrs["class"] = "form-control"
 
+    def clean(self):
+        # captchaに通っていないリクエストでは認証しない。パスワードの照合は重く、
+        # 大量に送られるとサーバーが詰まるため
+        if 'captcha' in self.errors:
+            return self.cleaned_data
+        return super().clean()
+
 
 class CaptchaPasswordResetForm(PasswordResetForm):
     """メールの連続送信を防ぐため、reCAPTCHAを足したパスワード再設定フォーム"""
