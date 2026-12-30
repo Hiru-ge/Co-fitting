@@ -56,6 +56,29 @@ class RecipeForm(forms.ModelForm):
 
         return ice_g
 
+    # POSTされるキー（step1_waterなど）の接尾辞と、RecipeStepFormのフィールドの対応
+    STEP_FIELDS = {'minute': 'minute', 'second': 'seconds', 'water': 'total_water_ml_this_step'}
+
+    def clean(self):
+        """ステップを検査し、整えた値をstep_dataに入れる。未入力のある投は保存しないので検査しない"""
+        cleaned_data = super().clean()
+        self.step_data = {}
+
+        for number in range(1, (cleaned_data.get('len_steps') or 0) + 1):
+            values = {suffix: self.data.get(f'step{number}_{suffix}') for suffix in self.STEP_FIELDS}
+            if any(value in (None, '') for value in values.values()):
+                continue
+
+            step_form = RecipeStepForm({field: values[suffix] for suffix, field in self.STEP_FIELDS.items()})
+            if not step_form.is_valid():
+                messages = [message for errors in step_form.errors.values() for message in errors]
+                raise ValidationError(f'ステップ{number}: {" ".join(messages)}')
+
+            for suffix, field in self.STEP_FIELDS.items():
+                self.step_data[f'step{number}_{suffix}'] = str(step_form.cleaned_data[field])
+
+        return cleaned_data
+
     def clean_memo(self):
         memo = self.cleaned_data.get('memo')
         if memo and len(memo) > 300:

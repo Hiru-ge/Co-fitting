@@ -69,7 +69,7 @@ def preset_create(request):
             recipe = recipe_form.save(commit=False)
 
             # Model層のメソッドを使用してレシピとステップを作成
-            recipe.create_with_user_and_steps(request.POST, request.user)
+            recipe.create_with_user_and_steps({**request.POST.dict(), **recipe_form.step_data}, request.user)
 
             return redirect('mypage')
     else:
@@ -89,9 +89,12 @@ def preset_edit(request, recipe_id):
             updated_recipe = recipe_form.save(commit=False)
 
             # Model層のメソッドを使用してレシピとステップを更新
-            updated_recipe.update_with_steps(request.POST)
+            updated_recipe.update_with_steps({**request.POST.dict(), **recipe_form.step_data})
 
             return redirect('mypage')
+
+        else:
+            recipe.refresh_from_db()
 
     else:
         recipe_form = RecipeForm(instance=recipe)
@@ -240,7 +243,7 @@ def shared_recipe_edit(request, token):
         recipe_form = RecipeForm(request.POST)
         if recipe_form.is_valid():
             # Model層のメソッドを使用してレシピとステップを更新
-            shared_recipe.update_with_steps(request.POST)
+            shared_recipe.update_with_steps({**request.POST.dict(), **recipe_form.step_data})
 
             return redirect('mypage')
         else:

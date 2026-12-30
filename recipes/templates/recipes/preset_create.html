@@ -12,6 +12,9 @@
     <div>
         <form id="preset-create-form" class="container container--index" method="post" action="">
             {% csrf_token %}
+            {% if recipe_form.non_field_errors %}
+                <div class="error">{{ recipe_form.non_field_errors }}</div>
+            {% endif %}
             
             <div class="ice-check-container">
                 <div class="ice-check-item">

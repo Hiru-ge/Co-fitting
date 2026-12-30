@@ -1931,3 +1931,44 @@ class SharedRecipeEditViewTestCase(TestCase):
 
         self.assertEqual(response.status_code, 200)
 
+
+class PresetStepValidationTestCase(TestCase):
+    """プリセット登録・編集のステップ入力検査"""
+
+    def setUp(self):
+        self.user = create_test_user()
+        self.client.force_login(self.user)
+
+    def invalid_forms(self):
+        for field, value in [('step1_water', 'abc'), ('step1_water', '1001'), ('step1_water', 'nan'),
+                             ('step1_minute', 'x'), ('step2_second', '60')]:
+            form_data = create_form_data(name='検査', len_steps=2, bean_g=20)
+            form_data[field] = value
+            yield field, value, form_data
+
+    def test_create_rejects_invalid_step(self):
+        for field, value, form_data in self.invalid_forms():
+            with self.subTest(field=field, value=value):
+                response = self.client.post(reverse('recipes:preset_create'), form_data)
+                self.assertContains(response, 'ステップ')
+        self.assertFalse(PresetRecipe.objects.exists())
+
+    def test_edit_rejects_invalid_step_and_keeps_recipe(self):
+        recipe = create_test_recipe(self.user)
+        before = recipe.to_dict()
+
+        for field, value, form_data in self.invalid_forms():
+            with self.subTest(field=field, value=value):
+                response = self.client.post(reverse('recipes:preset_edit', args=[recipe.id]), form_data)
+                self.assertContains(response, 'ステップ')
+                recipe.refresh_from_db()
+                self.assertEqual(recipe.to_dict(), before)
+
+    def test_decimal_point_integer_is_accepted(self):
+        form_data = create_form_data(name='検査', len_steps=2, bean_g=20)
+        form_data['step1_minute'] = '1.0'
+
+        response = self.client.post(reverse('recipes:preset_create'), form_data)
+
+        self.assertEqual(response.status_code, 302)
+
