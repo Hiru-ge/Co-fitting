@@ -1,3 +1,5 @@
+import ipaddress
+
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
 from django.contrib.auth.tokens import default_token_generator, PasswordResetTokenGenerator
@@ -38,13 +40,17 @@ class SecurityUtils:
 
     @staticmethod
     def get_client_ip(request):
-        """リクエストのIPアドレスを取得"""
-        x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
-        if x_forwarded_for:
-            ip = x_forwarded_for.split(",")[0]
-        else:
-            ip = request.META.get("REMOTE_ADDR")
-        return ip
+        """
+        リクエストのIPアドレスを取得
+
+        X-Forwarded-Forは、前段のプロキシ（Cloud Run）が末尾に足した値だけを使う。
+        それより前の値は、クライアントが自由に書けるため
+        """
+        forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[-1].strip()
+        try:
+            return str(ipaddress.ip_address(forwarded))
+        except ValueError:
+            return request.META.get("REMOTE_ADDR")
 
     @staticmethod
     def generate_confirmation_tokens(user, request, url_name, email=None):

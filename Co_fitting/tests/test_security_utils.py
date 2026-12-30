@@ -26,8 +26,8 @@ class SecurityUtilsTestCase(BaseTestCase):
 
         ip = SecurityUtils.get_client_ip(request)
 
-        # X-Forwarded-Forの最初のIPアドレスが返されることを確認
-        self.assertEqual(ip, '192.168.1.1')
+        # プロキシが末尾に足したIPアドレスが返されることを確認
+        self.assertEqual(ip, '10.0.0.1')
 
     def test_get_client_ip_without_x_forwarded_for(self):
         """X-Forwarded-Forヘッダーがない場合のIPアドレス取得テスト"""
@@ -47,8 +47,8 @@ class SecurityUtilsTestCase(BaseTestCase):
 
         ip = SecurityUtils.get_client_ip(request)
 
-        # 最初（最もクライアントに近い）のIPアドレスが返されることを確認
-        self.assertEqual(ip, '203.0.113.1')
+        # クライアントが書ける前方の値は使わず、末尾が返されることを確認
+        self.assertEqual(ip, '192.0.2.1')
 
     def test_get_client_ip_with_empty_x_forwarded_for(self):
         """空のX-Forwarded-Forヘッダーの場合のIPアドレス取得テスト"""
@@ -237,13 +237,21 @@ class SecurityUtilsEdgeCaseTestCase(BaseTestCase):
     def test_get_client_ip_with_whitespace_in_x_forwarded_for(self):
         """X-Forwarded-Forヘッダーに空白がある場合のテスト"""
         request = self.factory.get('/')
-        request.META['HTTP_X_FORWARDED_FOR'] = ' 192.168.1.1 , 10.0.0.1 '
+        request.META['HTTP_X_FORWARDED_FOR'] = ' 192.168.1.1 , 10.0.0.1 '  # 末尾を使う
         request.META['REMOTE_ADDR'] = '127.0.0.1'
 
         ip = SecurityUtils.get_client_ip(request)
 
         # 空白がトリムされたIPアドレスが返されることを確認
-        self.assertEqual(ip.strip(), '192.168.1.1')
+        self.assertEqual(ip, '10.0.0.1')
+
+    def test_get_client_ip_ignores_non_address_value(self):
+        """IPアドレスでない値は使わない"""
+        request = self.factory.get('/')
+        request.META['HTTP_X_FORWARDED_FOR'] = 'http://evil.example.com'
+        request.META['REMOTE_ADDR'] = '127.0.0.1'
+
+        self.assertEqual(SecurityUtils.get_client_ip(request), '127.0.0.1')
 
     def test_verify_confirmation_tokens_with_empty_strings(self):
         """空文字列でのトークン検証テスト"""
