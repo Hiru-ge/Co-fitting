@@ -329,10 +329,35 @@ footer button a {
     opacity: 0.6;
 }
 
+.output-bottom-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
 .share-button-container {
     display: flex;
-    justify-content: flex-end;
     align-items: center;
+    gap: 0.5rem;
+}
+
+.share-button-container button {
+    height: 2.75rem;
+    margin-left: 0;
+    background-color: #ffffff;
+    color: #000;
+}
+
+.share-button-container .pip-button,
+.share-button-container .share-button {
+    width: 2.75rem;
+}
+
+.share-button-container img {
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
 }
 
 /* フォーム関連のスタイル */

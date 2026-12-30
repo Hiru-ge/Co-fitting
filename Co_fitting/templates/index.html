@@ -73,7 +73,7 @@
                     <div class="pour-step2">
                         <label>2投目</label>
                         <input type="number" class="minutes" value="0" name="step2_minute" min="0" max="59" maxlength="1" required>:<input type="number" class="seconds" value="30" name="step2_second" min="0" max="59"  maxlength="2" required>
-                        <input type="number" class="pour-ml wide-input" name="step1_water" min="1" maxlength="3" required> ml
+                        <input type="number" class="pour-ml wide-input" name="step2_water" min="1" maxlength="3" required> ml
                     </div>
                 </div>
                 <!-- 出来上がり量表示欄 -->
@@ -139,14 +139,17 @@
             <p>豆量: <span class="bean-output"></span> g</p>
             <p>総湯量: <span class="water-output wide-input"></span> ml</p>
             <p class="ice-mode-show">氷量: <span class="ice-output wide-input"></span> g</p>
-            <table class="recipe-output">
-            </table>
-            <p class="converted-total-output-div ice-mode-show">出来上がり量: <span class="converted-total-output"></span> ml</p>
-            
-            <!-- PiPボタンと共有ボタン -->
-            <div class="share-button-container">
-                <button id="pip-btn" class="pip-button" style="display: none;"><img src="{% static 'images/popup.png' %}" /></button>
-                <button id="share-recipe-btn" class="share-button"><img src="{% static 'images/share-icon.png' %}" /></button>
+            <!-- 左に変換結果、右下の空きにPiPボタンと共有ボタンを置く -->
+            <div class="output-bottom-row">
+                <div>
+                    <table class="recipe-output">
+                    </table>
+                    <p class="converted-total-output-div ice-mode-show">出来上がり量: <span class="converted-total-output"></span> ml</p>
+                </div>
+                <div class="share-button-container">
+                    <button id="pip-btn" class="pip-button" style="display: none;" aria-label="レシピを小窓で表示"><img src="{% static 'images/popup.png' %}" alt="" /></button>
+                    <button id="share-recipe-btn" class="share-button" aria-label="レシピを共有"><img src="{% static 'images/share-icon.png' %}" alt="" /></button>
+                </div>
             </div>
             
             <!-- 変換後レシピメモ欄 -->
