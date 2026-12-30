@@ -203,7 +203,7 @@ $(document).ready(function() {
     function updateOriginRatio() {
         updateTotalOutput();
         const PourTimes = $('#pour-times-input').val();
-        const OriginSumWater = $(`.pour-step${PourTimes}`).children('.pour-ml').val();
+        let OriginSumWater = $(`.pour-step${PourTimes}`).children('.pour-ml').val();
         let isIceMode = $('#ice-check').prop('checked');
         if(isIceMode){
             OriginSumWater = Number(OriginSumWater) + Number($('#ice_g').val());
@@ -596,7 +596,9 @@ $(document).ready(function() {
 
     // 元レシピ内のinputは動的に生成されるため、イベント委譲で動的にバインドする必要がある
     $('.origin-process').on('change', 'input', updateOriginRatio);
-    $('#ice_g, #bean-input').on('change', updateOriginRatio);
+    // 氷量の入力欄はアイスモードに切り替えた後で生成されるため、親要素に委譲する
+    $('.ice_g-div').on('change', '#ice_g', updateOriginRatio);
+    $('#bean-input').on('change', updateOriginRatio);
 
     // 変換目標入力欄の入力補助(豆量･総湯量･比率のどれか2つを入力すると、残り1つを計算して補完する)
     $('.targetBrewParameter').on('change', function(){
