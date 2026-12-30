@@ -52,7 +52,10 @@ class EndToEndWorkflowTestCase(BaseTestCase):
         email_body = mail.outbox[0].body
         confirmation_url = next(line for line in email_body.split("\n") if "http" in line).strip()
 
-        response = self.client.get(confirmation_url)
+        with patch("django_recaptcha.fields.client.submit") as mocked_submit:
+            mocked_submit.return_value = RecaptchaResponse(is_valid=True)
+            response = self.client.post(confirmation_url, {
+                'password': 'newpassword123', 'g-recaptcha-response': 'test'})
         self.assertEqual(response.status_code, 302)
 
         # 4. ユーザーがアクティブ化されることを確認

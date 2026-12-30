@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
-from .forms import LoginForm, SignUpForm, EmailChangeForm, PasswordChangeForm
+from .forms import LoginForm, SignUpForm, SignUpConfirmForm, EmailChangeForm, PasswordChangeForm
 from django.contrib.auth.views import LoginView
 from django.contrib import messages
 from django.urls import reverse, reverse_lazy
@@ -31,22 +31,31 @@ def signup_request(request):
 
 
 def signup_confirm(request, uidb64, token, email):
-    """サインアップの確認（リンクをクリック）"""
+    """サインアップの確認（リンク先でパスワードを入力して有効化）"""
     user = SecurityUtils.verify_confirmation_tokens(uidb64, token)
 
-    if user is not None:
-        if user.is_active:
-            messages.info(request, "アカウントは既に有効化されています。Outlook等から直接URLを踏んだ際にこのメッセージが表示される場合がありますが、基本的に問題ありません。通常通りログインいただけるはずです。")
-            return redirect("mypage")
-        else:
+    if user is not None and user.is_active:
+        messages.info(request, "アカウントは既に有効化されています。通常通りログインしてください。")
+        return redirect("mypage")
+
+    # 一度でもログインしたアカウントは、登録の確認では有効化しない
+    if user is None or user.last_login is not None:
+        messages.error(request, "無効なリンクです。")
+        return redirect("users:signup_request")
+
+    # リンクを開くだけでは有効化しない（メールソフトの自動アクセスや、他人が設定したパスワードでの有効化を防ぐ）
+    if request.method == "POST":
+        form = SignUpConfirmForm(user, request.POST)
+        if form.is_valid():
             User.objects.activate_user(user)
             login(request, user)
             messages.success(request, "ユーザー登録が完了しました。")
             # GA4イベント用のパラメータを追加
             return redirect(reverse('mypage') + '?signup_success=true')
     else:
-        messages.error(request, "無効なリンクです。")
-        return redirect("users:signup_request")
+        form = SignUpConfirmForm(user)
+
+    return render(request, "users/signup_confirm.html", {"form": form})
 
 
 class CustomLoginView(LoginView):

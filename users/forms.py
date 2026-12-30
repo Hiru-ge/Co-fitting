@@ -101,6 +101,35 @@ class SignUpForm(UserCreationForm):
         return password1
 
 
+class SignUpConfirmForm(forms.Form):
+    """
+    登録の確認フォーム
+
+    メールのリンクを開いた人と、パスワードを設定した人が同じであることを確かめる
+    """
+    password = forms.CharField(
+        label='パスワード',
+        widget=forms.PasswordInput(attrs={"class": "form-control"})
+    )
+    captcha = ReCaptchaField(widget=ReCaptchaV2Checkbox(
+        attrs={
+            'data-theme': 'dark',
+        }
+    ))
+
+    def __init__(self, user, *args, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password = cleaned_data.get('password')
+        # captchaに通っていないリクエストでは、パスワードを照合しない
+        if password and 'captcha' not in self.errors and not self.user.check_password(password):
+            raise forms.ValidationError("パスワードが正しくありません。")
+        return cleaned_data
+
+
 class EmailChangeForm(forms.Form):
     email = forms.EmailField(
         label='新しいメールアドレス',

@@ -36,7 +36,19 @@ class SignUpTestCase(TestCase):
         confirmation_url = next(line for line in email_body.split("\n") if "http" in line).strip()
         self.assertTrue(User.objects.filter(username='testuser').exists())
 
+        # リンクを開いただけでは有効化されない
         response = self.client.get(confirmation_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.get(username='testuser').is_active)
+
+        # 違うパスワードでは有効化されない
+        response = self.client.post(confirmation_url, {
+            'password': 'wrongpassword123', 'g-recaptcha-response': 'test'})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.get(username='testuser').is_active)
+
+        response = self.client.post(confirmation_url, {
+            'password': 'securepassword123', 'g-recaptcha-response': 'test'})
         self.assertEqual(response.status_code, 302)
 
         # アカウントが有効化されることを確認

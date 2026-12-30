@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container container--auth">
+    <h2>アカウント登録の確認</h2>
+    <p>登録を完了するには、登録時に設定したパスワードを入力してください。</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-row">
+            <label for="{{ form.password.id_for_label }}">パスワード</label>
+            <div class="input-col">
+              {{ form.password }}
+            </div>
+        </div>
+        {{ form.non_field_errors }}
+        {{ form.password.errors }}
+
+        <div class="recaptcha-container">
+            {{ form.captcha }}
+        </div>
+        {{ form.captcha.errors }}
+
+        <div class="button-parent">
+            <button type="submit">登録を完了する</button>
+        </div>
+    </form>
+    <p>パスワードが分からない場合は、<a href="{% url 'users:signup_request' %}">新規登録</a>からやり直してください。</p>
+    <p>登録した心当たりがない場合は、このページを閉じてください。</p>
+</div>
+{% endblock %}

@@ -15,9 +15,10 @@ class EmailService:
         message = (
             f"{user.username} さん\n\n"
             "Co-fittingのアカウント登録ありがとうございます。\n\n"
-            "以下のリンクをクリックしてアカウントを有効化してください：\n\n"
+            "以下のリンクを開き、登録時のパスワードを入力してアカウントを有効化してください：\n\n"
             f"{confirmation_link}\n\n"
-            "このリンクは一度しか使用できませんのでご注意ください。"
+            "このリンクは一度しか使用できませんのでご注意ください。\n"
+            "登録した心当たりがない場合は、このメールを無視してください。"
         )
         send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [user.email])
 
