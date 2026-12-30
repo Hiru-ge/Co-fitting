@@ -223,6 +223,7 @@ $(document).ready(function() {
 
         const formData = {
             email: $('#new-email').val(),
+            password: $('#email-change-password').val(),
             csrfmiddlewaretoken: getCSRFToken()
         };
 

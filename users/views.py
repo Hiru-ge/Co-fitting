@@ -88,7 +88,7 @@ class CustomLoginView(LoginView):
 def email_change_request(request):
     """メールアドレス変更リクエスト（確認メール送信）"""
     if request.method == "POST":
-        form = EmailChangeForm(request.POST)
+        form = EmailChangeForm(request.user, request.POST)
         if form.is_valid():
             new_email = form.cleaned_data["email"]
             user = request.user
@@ -111,7 +111,7 @@ def email_change_request(request):
             messages.success(request, "確認メールを送信しました。新しいメールアドレスの受信ボックスを確認してください。")
             return redirect("mypage")
         else:
-            return ResponseHelper.create_validation_error_response(form.errors)
+            return ResponseHelper.create_form_error_response(form.errors)
     else:
         return redirect("mypage")
 

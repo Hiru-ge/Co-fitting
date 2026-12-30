@@ -224,7 +224,7 @@ class EmailChangeTestCase(BaseTestCase):
         """正常にメールアドレス変更ができるかテスト"""
         # メール送信
         new_email = 'new@example.com'
-        self.client.post(self.email_change_url, {'email': new_email})
+        self.client.post(self.email_change_url, {'email': new_email, 'password': 'securepassword123'})
         self.assertEqual(len(mail.outbox), 2)
         self.assertIn('メールアドレス変更の確認', mail.outbox[0].subject)
         self.assertEqual(mail.outbox[1].to, ['test@example.com'])  # 現在のアドレスへの通知
@@ -244,7 +244,7 @@ class EmailChangeTestCase(BaseTestCase):
         """すでに登録されているメールアドレスには変更できないか"""
         create_test_user(username='otheruser', email='taken@example.com', password='password123')
 
-        response = self.client.post(self.email_change_url, {'email': 'taken@example.com'})
+        response = self.client.post(self.email_change_url, {'email': 'taken@example.com', 'password': 'securepassword123'})
 
         # 未使用のアドレスと同じ応答を返し、確認リンクではなく通知を送る
         self.assertRedirects(response, reverse('mypage'), fetch_redirect_response=False)
@@ -261,19 +261,27 @@ class EmailChangeTestCase(BaseTestCase):
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, reverse('mypage'))
 
+    def test_email_change_requires_current_password(self):
+        """現在のパスワードが違う場合は申請できず、メールも送らない"""
+        response = self.client.post(self.email_change_url, {'email': 'new@example.com', 'password': 'wrong'})
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()['error'], '現在のパスワードが正しくありません。')
+        self.assertEqual(len(mail.outbox), 0)
+
     def test_email_change_request_is_rate_limited(self):
         """上限を超えた申請ではメールを送らない"""
         for i in range(3):
-            self.client.post(self.email_change_url, {'email': f'new{i}@example.com'})
+            self.client.post(self.email_change_url, {'email': f'new{i}@example.com', 'password': 'securepassword123'})
 
-        response = self.client.post(self.email_change_url, {'email': 'new3@example.com'})
+        response = self.client.post(self.email_change_url, {'email': 'new3@example.com', 'password': 'securepassword123'})
 
         self.assertEqual(response.status_code, 429)
         self.assertEqual(len(mail.outbox), 6)  # 3回分の確認と通知
 
     def request_email_change(self, new_email):
         """変更を申請し、メール本文の確認URLを返す"""
-        self.client.post(self.email_change_url, {'email': new_email})
+        self.client.post(self.email_change_url, {'email': new_email, 'password': 'securepassword123'})
         body = next(m.body for m in reversed(mail.outbox) if m.subject == 'メールアドレス変更の確認')
         return next(line for line in body.split("\n") if "http" in line).strip()
 
@@ -651,7 +659,7 @@ class UserFormTestCase(BaseTestCase):
             'email': 'newemail@example.com'
         }
 
-        form = EmailChangeForm(data=form_data)
+        form = EmailChangeForm(self.user, data={**form_data, 'password': 'securepassword123'})
         self.assertTrue(form.is_valid())
 
     def test_email_change_form_duplicate_email(self):
@@ -662,7 +670,7 @@ class UserFormTestCase(BaseTestCase):
             'email': 'test@example.com'  # 既存のメールアドレス
         }
 
-        form = EmailChangeForm(data=form_data)
+        form = EmailChangeForm(self.user, data={**form_data, 'password': 'securepassword123'})
         self.assertTrue(form.is_valid())
 
     def test_signup_form_save_method(self):
@@ -754,7 +762,7 @@ class UserViewsIntegrationTestCase(BaseTestCase):
         self.client.login(username='test@example.com', password='securepassword123')
 
         response = self.client.post(reverse('users:email_change_request'), {
-            'email': 'newemail@example.com'
+            'email': 'newemail@example.com', 'password': 'securepassword123'
         })
 
         # メール変更成功後はマイページにリダイレクトされる

@@ -145,6 +145,21 @@ class EmailChangeForm(forms.Form):
         widget=forms.EmailInput(attrs={"class": "form-control"})
     )
     # 使用済みかどうかはここで検査しない。エラーを返すと登録の有無が分かるため
+    password = forms.CharField(
+        label='現在のパスワード',
+        widget=forms.PasswordInput(attrs={"class": "form-control"})
+    )
+
+    def __init__(self, user, *args, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+    def clean_password(self):
+        # ログインしたままの端末を使われても、アドレスを差し替えられないようにする
+        password = self.cleaned_data['password']
+        if not self.user.check_password(password):
+            raise forms.ValidationError("現在のパスワードが正しくありません。")
+        return password
 
 
 class PasswordChangeForm(forms.Form):
