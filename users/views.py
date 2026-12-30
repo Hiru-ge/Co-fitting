@@ -106,6 +106,7 @@ def email_change_request(request):
                 User.objects.send_already_registered_notice(new_email)
             else:
                 User.objects.send_email_change_confirmation(user, new_email, request)
+            User.objects.send_email_change_requested_notice(user, new_email)
 
             messages.success(request, "確認メールを送信しました。新しいメールアドレスの受信ボックスを確認してください。")
             return redirect("mypage")

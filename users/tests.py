@@ -225,8 +225,9 @@ class EmailChangeTestCase(BaseTestCase):
         # メール送信
         new_email = 'new@example.com'
         self.client.post(self.email_change_url, {'email': new_email})
-        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(len(mail.outbox), 2)
         self.assertIn('メールアドレス変更の確認', mail.outbox[0].subject)
+        self.assertEqual(mail.outbox[1].to, ['test@example.com'])  # 現在のアドレスへの通知
 
         # メール本文をプレーンテキストとして解析し、確認URLを抽出
         email_body = mail.outbox[0].body
@@ -236,6 +237,8 @@ class EmailChangeTestCase(BaseTestCase):
         self.assertEqual(response.status_code, 302)  # 成功時のリダイレクト確認
         self.user.refresh_from_db()
         self.assertEqual(self.user.email, new_email)  # メールアドレスが変更されたか
+        self.assertEqual(mail.outbox[-1].subject, 'メールアドレスが変更されました')
+        self.assertEqual(mail.outbox[-1].to, ['test@example.com'])  # 古いアドレスに届く
 
     def test_user_cannot_change_to_existing_email(self):
         """すでに登録されているメールアドレスには変更できないか"""
@@ -245,7 +248,7 @@ class EmailChangeTestCase(BaseTestCase):
 
         # 未使用のアドレスと同じ応答を返し、確認リンクではなく通知を送る
         self.assertRedirects(response, reverse('mypage'), fetch_redirect_response=False)
-        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(len(mail.outbox), 2)
         self.assertEqual(mail.outbox[0].subject, 'このメールアドレスは登録済みです')
         self.assertNotIn('http', mail.outbox[0].body)
 
@@ -266,12 +269,13 @@ class EmailChangeTestCase(BaseTestCase):
         response = self.client.post(self.email_change_url, {'email': 'new3@example.com'})
 
         self.assertEqual(response.status_code, 429)
-        self.assertEqual(len(mail.outbox), 3)
+        self.assertEqual(len(mail.outbox), 6)  # 3回分の確認と通知
 
     def request_email_change(self, new_email):
         """変更を申請し、メール本文の確認URLを返す"""
         self.client.post(self.email_change_url, {'email': new_email})
-        return next(line for line in mail.outbox[-1].body.split("\n") if "http" in line).strip()
+        body = next(m.body for m in reversed(mail.outbox) if m.subject == 'メールアドレス変更の確認')
+        return next(line for line in body.split("\n") if "http" in line).strip()
 
     def assert_email_unchanged(self):
         self.user.refresh_from_db()

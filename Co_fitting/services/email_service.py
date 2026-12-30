@@ -65,3 +65,25 @@ class EmailService:
             "心当たりがない場合は、このメールを無視してください。"
         )
         send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [email])
+
+    @staticmethod
+    def send_email_change_requested_notice(current_email, new_email):
+        """メールアドレス変更の申請を、現在のアドレスに知らせる"""
+        subject = "メールアドレス変更の申請がありました"
+        message = (
+            "Co-fittingで、メールアドレスの変更が申請されました。\n\n"
+            f"変更先: {new_email}\n\n"
+            "心当たりがない場合は、至急パスワードを変更してください。パスワードを変更すると、この申請は無効になります。"
+        )
+        send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [current_email])
+
+    @staticmethod
+    def send_email_changed_notice(old_email, new_email):
+        """メールアドレスが変更されたことを、古いアドレスに知らせる"""
+        subject = "メールアドレスが変更されました"
+        message = (
+            "Co-fittingのアカウントのメールアドレスが変更されました。\n\n"
+            f"変更先: {new_email}\n\n"
+            "心当たりがない場合は、このメールに返信してお知らせください。"
+        )
+        send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [old_email])

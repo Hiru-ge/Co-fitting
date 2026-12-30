@@ -49,10 +49,12 @@ class UserManager(BaseUserManager):
         return user
 
     def change_user_email(self, user, new_email):
-        """ユーザーのメールアドレスを変更"""
+        """ユーザーのメールアドレスを変更し、古いアドレスに知らせる"""
         self.delete_unconfirmed(new_email)
+        old_email = user.email
         user.email = new_email
         user.save()
+        EmailService.send_email_changed_notice(old_email, new_email)
         return user
 
     def create_inactive_user_with_confirmation(self, form, request):
@@ -91,6 +93,11 @@ class UserManager(BaseUserManager):
     def send_already_registered_notice(email):
         """登録済みのアドレスが指定されたことを、そのアドレス宛に知らせる"""
         EmailService.send_already_registered_email(email)
+
+    @staticmethod
+    def send_email_change_requested_notice(user, new_email):
+        """変更の申請があったことを、現在のアドレスに知らせる"""
+        EmailService.send_email_change_requested_notice(user.email, new_email)
 
     @staticmethod
     def change_user_password(user, new_password, request=None):
