@@ -3,6 +3,7 @@
 DRY原則に従い、重複するテストコードを統一する
 """
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.test import TestCase
 import uuid
 import json
@@ -167,6 +168,8 @@ class BaseTestCase(TestCase):
     def setUp(self):
         """共通のセットアップ処理"""
         super().setUp()
+        # 送信回数のカウンターをテスト間で持ち越さない
+        cache.clear()
         # デフォルトプリセットユーザーを作成（多くのテストで必要）
         self.default_preset_user = create_default_preset_user()
 

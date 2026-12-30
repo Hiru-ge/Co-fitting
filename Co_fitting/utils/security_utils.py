@@ -3,6 +3,7 @@ from django.utils.encoding import force_bytes, force_str
 from django.contrib.auth.tokens import default_token_generator, PasswordResetTokenGenerator
 from django.urls import reverse
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 
 
 class EmailChangeTokenGenerator(PasswordResetTokenGenerator):
@@ -24,6 +25,16 @@ class EmailChangeTokenGenerator(PasswordResetTokenGenerator):
 
 class SecurityUtils:
     """セキュリティ関連のユーティリティクラス"""
+
+    @staticmethod
+    def is_within_rate_limit(key, limit, seconds):
+        """
+        回数を1つ数え、期間内の上限以下ならTrueを返す
+
+        カウンターはプロセス内のキャッシュに置くため、再起動すると消える
+        """
+        cache.add(key, 0, seconds)
+        return cache.incr(key) <= limit
 
     @staticmethod
     def get_client_ip(request):

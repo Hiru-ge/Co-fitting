@@ -7,6 +7,10 @@ class AppConstants:
     # デフォルトプリセットを持つユーザーの名前。この名前では新規登録できない
     DEFAULT_PRESET_USERNAME = 'DefaultPreset'
 
+    # メールアドレス変更の確認メールを、期間内に送れる回数（利用者ごと・宛先ごと）
+    EMAIL_CHANGE_LIMIT = 3
+    EMAIL_CHANGE_LIMIT_SECONDS = 3600
+
     # トークン設定
     TOKEN_LENGTH = 16
 

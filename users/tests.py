@@ -247,6 +247,16 @@ class EmailChangeTestCase(BaseTestCase):
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, reverse('mypage'))
 
+    def test_email_change_request_is_rate_limited(self):
+        """上限を超えた申請ではメールを送らない"""
+        for i in range(3):
+            self.client.post(self.email_change_url, {'email': f'new{i}@example.com'})
+
+        response = self.client.post(self.email_change_url, {'email': 'new3@example.com'})
+
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(len(mail.outbox), 3)
+
     def request_email_change(self, new_email):
         """変更を申請し、メール本文の確認URLを返す"""
         self.client.post(self.email_change_url, {'email': new_email})

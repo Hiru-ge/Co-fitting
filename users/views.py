@@ -9,6 +9,7 @@ from django.conf import settings
 from .models import User
 from Co_fitting.utils.security_utils import SecurityUtils
 from Co_fitting.utils.response_helper import ResponseHelper
+from Co_fitting.utils.constants import AppConstants
 
 
 def signup_request(request):
@@ -91,6 +92,14 @@ def email_change_request(request):
         if form.is_valid():
             new_email = form.cleaned_data["email"]
             user = request.user
+
+            keys = (f"email_change:user:{user.pk}", f"email_change:to:{new_email.lower()}")
+            if not all(SecurityUtils.is_within_rate_limit(
+                    key, AppConstants.EMAIL_CHANGE_LIMIT, AppConstants.EMAIL_CHANGE_LIMIT_SECONDS)
+                    for key in keys):
+                # mypage.jsは'error'の値をそのまま表示するため、そこに文章を入れる
+                message = "確認メールの送信回数が上限に達しました。時間をおいてから試してください。"
+                return ResponseHelper.create_error_response(message, message, status_code=429)
 
             # 使用済みかどうかで応答を変えない
             if User.objects.is_email_registered(new_email):
