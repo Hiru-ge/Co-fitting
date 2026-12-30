@@ -1,3 +1,5 @@
+import math
+
 from django import forms
 from django.core.exceptions import ValidationError
 from .models import PresetRecipe, PresetRecipeStep
@@ -106,6 +108,7 @@ class SharedRecipeDataForm(forms.Form):
     ice_g = forms.DecimalField(max_digits=5, decimal_places=1, min_value=0, max_value=1000, required=False)
     len_steps = forms.IntegerField(min_value=1, max_value=20, required=True)
     steps = forms.JSONField(required=True)
+    memo = forms.CharField(max_length=300, required=False)
 
     def clean_name(self):
         name = self.cleaned_data.get('name')
@@ -141,6 +144,13 @@ class SharedRecipeDataForm(forms.Form):
             for field in required_fields:
                 if field not in step:
                     raise ValidationError(f'ステップ{i+1}に{field}がありません。')
+
+            # 型チェック（文字列やNaNは範囲チェックをすり抜けるか例外になる）
+            integer_values = [step['minute'], step['seconds'], step.get('step_number', i + 1)]
+            water = step['total_water_ml_this_step']
+            if not all(type(value) is int for value in integer_values) \
+                    or type(water) not in (int, float) or not math.isfinite(water):
+                raise ValidationError(f'ステップ{i+1}の値は数値で入力してください。')
 
             # 分の範囲チェック
             minute = step.get('minute')

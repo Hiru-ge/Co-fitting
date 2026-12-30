@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST, require_GET, require_http_methods
-from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.csrf import ensure_csrf_cookie
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from .models import PresetRecipe, PresetRecipeStep, SharedRecipe
@@ -17,6 +17,7 @@ def landing_page(request):
     return render(request, 'lp.html')
 
 
+@ensure_csrf_cookie  # 共有APIを呼ぶJavaScriptがCookieからトークンを読む
 def index(request):
     """メインページの表示"""
     user = request.user
@@ -118,7 +119,6 @@ class PresetDeleteView(LoginRequiredMixin, DeleteView):
             return ResponseHelper.create_error_response('delete_failed', 'プリセットの削除に失敗しました。', 500)
 
 
-@csrf_exempt
 @require_POST
 @login_required
 def create_shared_recipe(request):
@@ -133,6 +133,8 @@ def create_shared_recipe(request):
         recipe_data = json.loads(request.body)
     except json.JSONDecodeError:
         return ResponseHelper.create_error_response('invalid_json', 'JSONデータの形式が正しくありません。')
+    if not isinstance(recipe_data, dict):
+        return ResponseHelper.create_error_response('invalid_json', 'JSONデータの形式が正しくありません。')
 
     # Form層でデータ検証
     form = SharedRecipeDataForm(recipe_data)
@@ -140,7 +142,7 @@ def create_shared_recipe(request):
         return ResponseHelper.create_validation_error_response(form.errors)
 
     # 共通関数を使用して共有レシピを作成
-    shared_recipe = SharedRecipe.create_shared_recipe_from_data(recipe_data, user)
+    shared_recipe = SharedRecipe.create_shared_recipe_from_data(form.cleaned_data, user)
 
     share_url = request.build_absolute_uri(f'/?shared={shared_recipe.access_token}')
     return ResponseHelper.create_success_response(
@@ -152,7 +154,6 @@ def create_shared_recipe(request):
     )
 
 
-@csrf_exempt
 @require_POST
 def add_shared_recipe_to_preset(request, token):
     if not request.user.is_authenticated:
@@ -191,7 +192,6 @@ def get_user_shared_recipes(request):
     return SharedRecipe.get_user_shared_recipes_data(request.user)
 
 
-@csrf_exempt
 @require_POST
 @login_required
 def share_preset_recipe(request, recipe_id):
@@ -219,7 +219,6 @@ def share_preset_recipe(request, recipe_id):
         return ResponseHelper.create_server_error_response('プリセットの共有に失敗しました。')
 
 
-@csrf_exempt
 @require_http_methods(["DELETE"])
 @login_required
 def delete_shared_recipe(request, token):
@@ -256,7 +255,6 @@ def shared_recipe_edit(request, token):
 
 
 @require_GET
-@csrf_exempt
 def retrieve_shared_recipe(request, token):
     shared_recipe, error_response = SharedRecipe.get_shared_recipe_or_error(token)
     if error_response:

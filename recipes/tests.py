@@ -1831,3 +1831,73 @@ class LandingPageTestCase(TestCase):
         response = self.client.get(reverse('landing_page'))
         self.assertContains(response, '今すぐ試す')
         self.assertContains(response, reverse('home'))
+
+
+class SharedRecipeInputValidationTestCase(TestCase):
+    """共有レシピ作成APIの入力検査"""
+
+    def setUp(self):
+        self.user = create_test_user()
+        self.client.force_login(self.user)
+        self.url = reverse('recipes:create_shared_recipe')
+
+    def post_recipe(self, step=None, body=None, **overrides):
+        data = {
+            'name': '共有テスト', 'bean_g': 15, 'water_ml': 225, 'is_ice': False,
+            'ice_g': 0, 'len_steps': 1,
+            'steps': [{'step_number': 1, 'minute': 0, 'seconds': 0, 'total_water_ml_this_step': 225, **(step or {})}],
+            **overrides,
+        }
+        return self.client.post(self.url, body or json.dumps(data), content_type='application/json')
+
+    def test_valid_recipe_is_created(self):
+        self.assertEqual(self.post_recipe(memo='メモ').status_code, 200)
+        self.assertEqual(SharedRecipe.objects.get().memo, 'メモ')
+
+    def test_too_long_memo_is_rejected(self):
+        self.assertEqual(self.post_recipe(memo='あ' * 301).status_code, 400)
+        self.assertFalse(SharedRecipe.objects.exists())
+
+    def test_non_numeric_step_values_are_rejected(self):
+        invalid_steps = [
+            {'minute': '1'}, {'seconds': None}, {'total_water_ml_this_step': 'a'},
+            {'total_water_ml_this_step': float('nan')}, {'step_number': 'x'},
+        ]
+        for step in invalid_steps:
+            with self.subTest(step=step):
+                self.assertEqual(self.post_recipe(step=step).status_code, 400)
+        self.assertFalse(SharedRecipe.objects.exists())
+
+    def test_non_object_body_is_rejected(self):
+        self.assertEqual(self.post_recipe(body='[1]').status_code, 400)
+
+
+class RecipeApiCsrfTestCase(TestCase):
+    """状態を変えるAPIがCSRFトークンを要求することを確認"""
+
+    def setUp(self):
+        self.user = create_test_user()
+        self.client = self.client_class(enforce_csrf_checks=True)
+        self.client.force_login(self.user)
+
+    def test_post_and_delete_without_token_are_rejected(self):
+        requests = [
+            (self.client.post, reverse('recipes:create_shared_recipe')),
+            (self.client.post, reverse('recipes:add_shared_recipe_to_preset', args=['x'])),
+            (self.client.post, reverse('recipes:share_preset_recipe', args=[1])),
+            (self.client.delete, reverse('recipes:delete_shared_recipe', args=['x'])),
+        ]
+        for send, url in requests:
+            with self.subTest(url=url):
+                self.assertEqual(send(url).status_code, 403)
+
+    def test_index_issues_token_that_api_accepts(self):
+        create_test_user(username='DefaultPreset', email='default@example.com')
+        self.client.get(reverse('home'))
+        token = self.client.cookies['csrftoken'].value
+
+        response = self.client.post(
+            reverse('recipes:add_shared_recipe_to_preset', args=['x']), HTTP_X_CSRFTOKEN=token
+        )
+
+        self.assertEqual(response.status_code, 404)
