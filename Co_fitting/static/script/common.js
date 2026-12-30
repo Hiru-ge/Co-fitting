@@ -38,13 +38,10 @@ function darken_selected_button(buttonClass, selectedButtonId) {
     $(`#${selectedButtonId}`).addClass('selected-button');
 }
 
-// CSRFトークン取得の統一関数
 function getCSRFToken() {
-    // フォームから取得を試行
     const formToken = $('[name=csrfmiddlewaretoken]').val();
     if (formToken) return formToken;
 
-    // Cookieから取得
     if (document.cookie && document.cookie !== '') {
         const cookies = document.cookie.split(';');
         for (let i = 0; i < cookies.length; i++) {
@@ -63,7 +60,6 @@ function getCSRFToken() {
 // モーダルウィンドウ管理
 // ========================================
 
-// シンプルなモーダルウィンドウ表示ユーティリティ
 const ModalWindow = {
     show(modalId) {
         $(`#${modalId}`).removeClass('modal-hidden').css('display', 'flex');
@@ -97,7 +93,6 @@ const ModalWindow = {
         return $(`#${modalId}`);
     },
 
-    // 成功メッセージモーダルを表示
     showSuccess(message) {
         const content = `
             <p>${message}</p>
@@ -109,7 +104,6 @@ const ModalWindow = {
         return this.createAndShow('success-modal', '成功', content);
     },
 
-    // エラーメッセージモーダルを表示
     showError(message) {
         const content = `
             <p>${message}</p>
@@ -121,7 +115,6 @@ const ModalWindow = {
         return this.createAndShow('error-modal', 'エラー', content);
     },
 
-    // レシピ共有制限オーバー時のモーダルを表示
     showShareLimit(shareLimitData) {
         const currentCount = shareLimitData.current_count || 0;
         const limit = shareLimitData.limit || 5;
@@ -145,7 +138,6 @@ const ModalWindow = {
         return modal;
     },
 
-    // レシピ名入力モーダルを表示
     showRecipeNameInput(onConfirm) {
         const content = `
             <p>共有するレシピの名前を入力してください</p>
@@ -158,7 +150,6 @@ const ModalWindow = {
 
         const modal = this.createAndShow('recipe-name-modal', 'レシピ名を入力', content);
 
-        // 共有ボタンクリック時の処理
         modal.find('#confirm-share-btn').on('click', () => {
             const recipeName = modal.find('#recipe-name-input').val().trim();
             if (!recipeName) {
@@ -169,7 +160,6 @@ const ModalWindow = {
             onConfirm(recipeName);
         });
 
-        // Enterキーでも共有ボタンクリックと同じ処理を行う
         modal.find('#recipe-name-input').on('keypress', (e) => {
             if (e.which === COMMON_CONFIG.ENTER_KEY_CODE) {
                 modal.find('#confirm-share-btn').click();
@@ -187,12 +177,10 @@ const ModalWindow = {
 // ========================================
 
 $(document).ready(function() {
-    // ハンバーガーメニューの開閉
     $('.hamburger').on('click', function() {
         $('.hamburger, .slide-menu').toggleClass('active');
     });
 
-    // ページトップへ戻るボタン
     $('.pageTop-button').on('click', function(e) {
         e.preventDefault();
         $('body, html').animate({ scrollTop: 0 }, COMMON_CONFIG.SCROLL_ANIMATION_MS);
@@ -203,13 +191,11 @@ $(document).ready(function() {
         nextField(this);
     });
 
-    // モーダル閉じるボタン（×ボタン）
     $(document).on('click', '.modal .close, [data-modal-close]', function() {
         const modalId = $(this).closest('.modal').attr('id');
         ModalWindow.hide(modalId);
     });
 
-    // モーダル外クリックで閉じる
     $(document).on('click', '.modal', function(e) {
         if (e.target === this) {
             const modalId = $(this).attr('id');

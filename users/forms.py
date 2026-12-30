@@ -64,7 +64,6 @@ class SignUpForm(UserCreationForm):
             if hasattr(field, 'widget') and hasattr(field.widget, 'attrs'):
                 field.widget.attrs["class"] = "form-control"
 
-    # 自動で埋めたいカラムの処理
     def save(self, commit=True):
         user = super().save(commit=False)
         if commit:
@@ -74,13 +73,11 @@ class SignUpForm(UserCreationForm):
     def clean_username(self):
         username = self.cleaned_data.get('username')
         if username:
-            # ユーザー名の長さチェック
             if len(username) < 3:
                 raise forms.ValidationError("ユーザー名は3文字以上で入力してください。")
             if len(username) > 20:
                 raise forms.ValidationError("ユーザー名は20文字以下で入力してください。")
 
-            # ユーザー名の文字制限（英数字とアンダースコアのみ）
             if not re.match(r'^[a-zA-Z0-9_]+$', username):
                 raise forms.ValidationError("ユーザー名は英数字とアンダースコアのみ使用できます。")
 
@@ -97,11 +94,9 @@ class SignUpForm(UserCreationForm):
     def clean_password1(self):
         password1 = self.cleaned_data.get('password1')
         if password1:
-            # パスワードの長さチェック
             if len(password1) < 8:
                 raise forms.ValidationError("パスワードは8文字以上で入力してください。")
 
-            # パスワードの複雑さチェック
             if not re.search(r'[A-Za-z]', password1):
                 raise forms.ValidationError("パスワードには英字を含めてください。")
             if not re.search(r'[0-9]', password1):
@@ -191,11 +186,9 @@ class PasswordChangeForm(forms.Form):
     def clean_new_password1(self):
         new_password1 = self.cleaned_data.get('new_password1')
         if new_password1:
-            # パスワードの長さチェック
             if len(new_password1) < 8:
                 raise forms.ValidationError("パスワードは8文字以上で入力してください。")
 
-            # パスワードの複雑さチェック
             if not re.search(r'[A-Za-z]', new_password1):
                 raise forms.ValidationError("パスワードには英字を含めてください。")
             if not re.search(r'[0-9]', new_password1):
@@ -218,7 +211,6 @@ class PasswordChangeForm(forms.Form):
         old_password = cleaned_data.get('old_password')
         new_password1 = cleaned_data.get('new_password1')
 
-        # 現在のパスワードと新しいパスワードが同じでないかチェック
         if old_password and new_password1:
             if old_password == new_password1:
                 raise forms.ValidationError("新しいパスワードは現在のパスワードと異なるものを入力してください。")

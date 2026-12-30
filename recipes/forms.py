@@ -171,7 +171,6 @@ class SharedRecipeDataForm(forms.Form):
         if len(steps) != len_steps:
             raise ValidationError('ステップ数が一致しません。')
 
-        # 各ステップの詳細な検証
         for i, step in enumerate(steps):
             if not isinstance(step, dict):
                 raise ValidationError(f'ステップ{i+1}のデータ形式が正しくありません。')
@@ -188,17 +187,14 @@ class SharedRecipeDataForm(forms.Form):
                     or type(water) not in (int, float) or not math.isfinite(water):
                 raise ValidationError(f'ステップ{i+1}の値は数値で入力してください。')
 
-            # 分の範囲チェック
             minute = step.get('minute')
             if minute is None or minute < 0 or minute > 59:
                 raise ValidationError(f'ステップ{i+1}の分は0-59の範囲で入力してください。')
 
-            # 秒の範囲チェック
             seconds = step.get('seconds')
             if seconds is None or seconds < 0 or seconds > 59:
                 raise ValidationError(f'ステップ{i+1}の秒は0-59の範囲で入力してください。')
 
-            # 注湯量の範囲チェック
             water_ml = step.get('total_water_ml_this_step')
             if water_ml is None or water_ml < 0:
                 raise ValidationError(f'ステップ{i+1}の注湯量は0以上で入力してください。')

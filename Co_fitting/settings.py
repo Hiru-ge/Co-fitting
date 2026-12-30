@@ -16,10 +16,8 @@ import environ
 import sys
 from Co_fitting.utils.database_ssl import database_ssl_options
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# 環境変数の読み込み
 env = environ.Env(
     DEBUG=(bool, False),
     DJANGO_ALLOWED_HOSTS=(str, "localhost,127.0.0.1,[::1]"),
@@ -44,7 +42,6 @@ ALLOWED_HOSTS = env('DJANGO_ALLOWED_HOSTS').split(',')
 CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', default=[])
 SILENCED_SYSTEM_CHECKS = env.list('SILENCED_SYSTEM_CHECKS', default=[])
 
-# Application definition
 
 INSTALLED_APPS = [
     # 管理画面は公開していない。操作ログのテーブルがUserを参照するため、アプリは残す
@@ -61,7 +58,6 @@ INSTALLED_APPS = [
     'django_recaptcha',
 ]
 
-# 環境変数から `USE_DJANGO_EXTENSIONS` を取得（デフォルトは False）
 USE_DJANGO_EXTENSIONS = os.getenv("USE_DJANGO_EXTENSIONS", "False").lower() in ("true", "1")
 
 if USE_DJANGO_EXTENSIONS:
@@ -84,7 +80,7 @@ TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
         'DIRS': [
-            os.path.join(BASE_DIR, 'Co_fitting', 'templates'),  # 共通テンプレート用ディレクトリ
+            os.path.join(BASE_DIR, 'Co_fitting', 'templates'),
         ],
         'APP_DIRS': True,
         'OPTIONS': {
@@ -100,16 +96,12 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'Co_fitting.wsgi.application'
 
-# userには、こちらで拡張したカスタムユーザーモデルを使う
 AUTH_USER_MODEL = 'users.User'
 
-# ログイン周りのリダイレクト先
 LOGIN_URL = '/users/login/'
 LOGIN_REDIRECT_URL = '/mypage/'
 LOGOUT_REDIRECT_URL = '/users/login/'
 
-# Database
-# https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
 database_options = {
     'charset': 'utf8mb4',
@@ -129,8 +121,6 @@ DATABASES = {
 }
 
 
-# Password validation
-# https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -148,8 +138,6 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
-# Internationalization
-# https://docs.djangoproject.com/en/6.0/topics/i18n/
 
 LANGUAGE_CODE = 'ja'
 
@@ -160,8 +148,6 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = env("STATIC_URL")
 
@@ -180,12 +166,9 @@ STORAGES = {
     },
 }
 
-# Default primary key field type
-# https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# メール送信用の設定
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
@@ -196,7 +179,6 @@ EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')  # アプリパスワー�
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL') or EMAIL_HOST_USER
 
 
-# ログ取得用の設定
 
 LOG_FILE = env('LOG_FILE', default='')
 
@@ -232,7 +214,6 @@ if LOG_FILE:
     }
     LOGGING["loggers"]["django"]["handlers"].append("file")
 
-# SSL
 SECURE_SSL_REDIRECT = env('FORCE_SSL_REDIRECT')
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
@@ -247,7 +228,6 @@ USE_X_FORWARDED_HOST = True
 if 'test' in sys.argv:
     SECURE_SSL_REDIRECT = False
 
-# reCAPTCHA設定
 RECAPTCHA_PUBLIC_KEY = env('RECAPTCHA_PUBLIC_KEY')
 RECAPTCHA_PRIVATE_KEY = env('RECAPTCHA_PRIVATE_KEY')
 RECAPTCHA_DEFAULT_ACTION = 'generic'

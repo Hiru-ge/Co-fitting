@@ -1,5 +1,3 @@
-/*機能に関する部分*/
-/*Flexbox*/
 .container--index {
     align-items: center;
     margin-bottom: 3rem;
@@ -20,7 +18,6 @@
     flex-wrap: wrap;
 }
 
-/*装飾･見栄えに関する部分*/
 div.introduce {
     margin-top: 3.5rem;   /* <header>で隠れないようにmargin-topを設定 */
     padding: 0.75rem;
@@ -32,13 +29,11 @@ div.introduce {
     width: 28rem;
 }
 
-/* 出力欄テーブルの整形 */
 .recipe-output td {
     padding: 0 0.5em;
     text-align: right;
 }
 
-/*ストップウォッチ部分*/
 #time {
     font-size: 2rem;
     margin: 0.5rem;
@@ -57,7 +52,6 @@ div.introduce {
     margin-right: 0.5rem;
 }
 
-/*ストップウォッチのトグル回転機能*/
 .accordion-head {
     display: flex;
 }
@@ -66,7 +60,6 @@ div.introduce {
     transform: rotate(90deg);
 }
 
-/*フォーム部分*/
 form div {
     margin-bottom: 14px;
 }
@@ -76,7 +69,6 @@ label {
     margin-bottom: 10px;
 }
 
-/*入力欄部分*/
 input[type="text"],
 input[type="number"],
 textarea {
@@ -114,7 +106,6 @@ textarea {
     font-weight: 700;
 }
 
-/*ボタン部分*/
 .preset-button {
     font-family: "M PLUS Rounded 1c", sans-serif;
     font-weight: 700;
@@ -154,7 +145,6 @@ div.convert-button-parent {
     cursor: pointer;
 }
 
-/* チェックボックス部分 */
 .ice-check-item {
     font-family: "M PLUS Rounded 1c", sans-serif;
     font-weight: 700;
@@ -169,12 +159,10 @@ div.convert-button-parent {
     cursor: pointer;
 }
 
-/* 氷量出力欄の表示・非表示切り換え */
 .ice-mode-show {
-    display: none;  /* 初期状態は非表示 */
+    display: none;
 }
 
-/* アイスモード時の見た目変更 */
 html.ice-mode {
     background-color: #a2a9af;
 }
@@ -188,7 +176,6 @@ header.ice-mode, footer.ice-mode {
 }
 
 
-/*共有レシピ部分*/
 .shared-recipe-details {
     background-color: rgba(255, 255, 255, 0.1);
     border-radius: 0.5rem;
@@ -223,7 +210,6 @@ header.ice-mode, footer.ice-mode {
     text-align: right;
 }
 
-/* メモ欄のスタイル */
 .memo-section {
     margin-top: 1rem;
 }
@@ -260,7 +246,6 @@ header.ice-mode, footer.ice-mode {
     align-items: center;
 }
 
-/* PiPウィンドウ内のスタイル */
 @media (display-mode: picture-in-picture) {
     body {
         margin: 0;

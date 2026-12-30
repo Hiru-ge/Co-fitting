@@ -1,12 +1,8 @@
-/*機能に関する部分*/
-/*Flexbox*/
 .container--auth {
     align-items: center;
     margin: 5rem 0.5rem;
 }
 
-/*装飾･見栄えに関する部分*/
-/*フォーム部分*/
 form {
     color: #fff;
     background-color: #474747;
@@ -35,7 +31,6 @@ ul.caption li{
     text-align: center;
 }
 
-/*入力欄部分*/
 .form-row {
     display: flex;
     align-items: center;
@@ -65,12 +60,10 @@ input[type="password"] {
 	width: 9rem;
 }
 
-/*ボタン部分*/
 div.button-parent button {
     width: 10rem;
 }
 
-/* reCAPTCHAのスタイル */
 .recaptcha-container {
     display: flex;
     justify-content: center;

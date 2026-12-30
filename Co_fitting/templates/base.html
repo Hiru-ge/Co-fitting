@@ -5,10 +5,8 @@
 <head>
     <meta charset="UTF-8">
     <title>{% block title %}Co-fitting{% endblock %}</title>
-    <!-- SEO -->
     <meta name="description" content="{% block meta_description %}コーヒーレシピの出来上がり量を調整し、共有もできるWebアプリ。味はキープしたまま、お気に入りレシピを好みの量に変換できます。{% endblock %}">
     <link rel="canonical" href="{% block canonical_url %}{{ request.build_absolute_uri }}{% endblock %}">
-    <!-- OGP -->
     <meta property="og:title" content="{% block og_title %}Co-fitting：コーヒーレシピ変換ツール{% endblock %}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ request.build_absolute_uri }}">
@@ -16,17 +14,14 @@
     <meta property="og:description" content="{% block og_description %}コーヒーレシピの出来上がり量を調整し、共有もできるWebアプリ{% endblock %}">
     <meta property="og:site_name" content="Co-fitting">
     <meta property="og:locale" content="ja_JP">
-    <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{% block twitter_title %}Co-fitting：コーヒーレシピ変換ツール{% endblock %}">
     <meta name="twitter:description" content="{% block twitter_description %}コーヒーレシピの出来上がり量を調整し、共有もできるWebアプリ{% endblock %}">
     <meta name="twitter:image" content="{% block twitter_image %}https://co-fitting.com{% static 'images/ogp.png' %}{% endblock %}">
-    <!-- PWA設定 -->
     <link rel="manifest" href="{% static 'manifest.json' %}">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="Co-fitting">
-    <!-- Service Worker -->
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -40,22 +35,16 @@
             });
         }
     </script>
-    <!-- CSS -->
-    <link rel="stylesheet" href="{% static 'css/ress.min.css' %}"> <!-- リセットCSS -->
+    <link rel="stylesheet" href="{% static 'css/ress.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/common.css' %}">
     {% block extra_css %}
     {% endblock %}
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=M+PLUS+2:wght@100..900&family=M+PLUS+Rounded+1c&family=Shippori+Mincho&display=swap" rel="stylesheet">
-    <!-- レスポンシブ対応 -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- ファビコン -->
     <link rel="icon" type="image/png" href="{% static 'images/favicon.ico' %}">
-    <!-- iOS用のPWA設定 -->
     <link rel="apple-touch-icon" href="{% static 'images/square-icon.jpg' %}">
-    <!-- 構造化データ（JSON-LD） -->
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -88,12 +77,10 @@
     }
     </script>
     {% block extra_structured_data %}{% endblock %}
-    <!-- Google AdSense -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2754879937539027"
          crossorigin="anonymous"></script>
 </head>
 
-<!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-X313WR7C44"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -136,7 +123,6 @@
         </ul>
     </header>
 
-    <!-- エラーの表示 -->
     {% if messages %}
         {%for message in messages%}
         <script>
@@ -159,8 +145,7 @@
         <button><a href="https://forms.gle/PwoV72WpYZjta4fa9" target="_blank">お問い合わせ</a></button>
     </footer>
 
-    <!-- JavaScript -->
-    <script src="{% static 'script/jquery-3.7.1.min.js' %}"></script> <!-- jQuery -->
+    <script src="{% static 'script/jquery-3.7.1.min.js' %}"></script>
     <script src="{% static 'script/common.js' %}"></script>
     {% block extra_js %}
     {% endblock %}

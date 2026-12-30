@@ -92,14 +92,12 @@ class ArticlesViewsTestCase(BaseTestCase):
         """記事ページにナビゲーションリンクが含まれていることをテスト"""
         response = self.client.get(reverse('articles:how-to-use'))
         self.assertEqual(response.status_code, 200)
-        # 基本的なナビゲーション要素の存在確認
-        self.assertContains(response, 'href=')  # リンクの存在確認
+        self.assertContains(response, 'href=')
 
     def test_articles_pages_have_proper_meta_tags(self):
         """記事ページに適切なメタタグが含まれていることをテスト"""
         response = self.client.get(reverse('articles:privacy-policy'))
         self.assertEqual(response.status_code, 200)
-        # HTMLの基本構造の確認
         self.assertContains(response, '<html')
         self.assertContains(response, '<head')
         self.assertContains(response, '<body')

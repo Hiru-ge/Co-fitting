@@ -1,12 +1,10 @@
 'use strict';
 $(document).ready(function() {
-    // ストップウォッチ機能
     const Time = document.getElementById('time');
     const StartButton = document.getElementById('start');
     const StopButton = document.getElementById('stop');
     const ResetButton = document.getElementById('reset');
     
-    // タイマー要素が存在しない場合は処理をスキップ
     if (!StartButton || !StopButton || !ResetButton || !Time) {
         return;
     }
@@ -24,7 +22,6 @@ $(document).ready(function() {
         timeoutID = setTimeout(displayTime, 10);
     }
     
-    // スタートボタンがクリックされたら時間を進める
     $(`#${StartButton.id}`).on('click', function() {
         StartButton.disabled = true;
         StopButton.disabled = false;
@@ -35,7 +32,6 @@ $(document).ready(function() {
         displayTime();
     });
     
-    // ストップボタンがクリックされたら時間を止める
     $(`#${StopButton.id}`).on('click', function() {
         StartButton.disabled = false;
         StopButton.disabled = true;
@@ -46,7 +42,6 @@ $(document).ready(function() {
         stopTime += (Date.now() - startTime);
     });
     
-    // リセットボタンがクリックされたら時間を0に戻す
     $(`#${ResetButton.id}`).on('click', function() {
         StartButton.disabled = false;
         StopButton.disabled = true;

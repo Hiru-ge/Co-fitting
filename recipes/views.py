@@ -29,7 +29,6 @@ def index(request):
     user = request.user
     shared_token = request.GET.get('shared')
 
-    # 匿名ユーザーの場合は空のリストを返す
     if user.is_anonymous:
         user_preset_recipes = []
         default_preset_recipes = PresetRecipe.default_presets()
@@ -69,12 +68,10 @@ def preset_create(request):
             recipe_form = RecipeForm()
             return render(request, 'recipes/preset_create.html', {'recipe_form': recipe_form})
 
-        # レシピデータのバリデーション
         recipe_form = RecipeForm(request.POST)
         if recipe_form.is_valid():
             recipe = recipe_form.save(commit=False)
 
-            # Model層のメソッドを使用してレシピとステップを作成
             recipe.create_with_user_and_steps(recipe_form.data_to_save(), request.user)
 
             return redirect('mypage')
@@ -94,7 +91,6 @@ def preset_edit(request, recipe_id):
         if recipe_form.is_valid():
             updated_recipe = recipe_form.save(commit=False)
 
-            # Model層のメソッドを使用してレシピとステップを更新
             updated_recipe.update_with_steps(recipe_form.data_to_save())
 
             return redirect('mypage')
@@ -145,12 +141,10 @@ def create_shared_recipe(request):
     if not isinstance(recipe_data, dict):
         return ResponseHelper.create_error_response('invalid_json', 'JSONデータの形式が正しくありません。')
 
-    # Form層でデータ検証
     form = SharedRecipeDataForm(recipe_data)
     if not form.is_valid():
         return ResponseHelper.create_validation_error_response(form.errors)
 
-    # 共通関数を使用して共有レシピを作成
     shared_recipe = SharedRecipe.create_shared_recipe_from_data(form.cleaned_data, user)
 
     share_url = request.build_absolute_uri(f'/?shared={shared_recipe.access_token}')
@@ -207,10 +201,8 @@ def share_preset_recipe(request, recipe_id):
 
         SharedRecipe.ensure_can_share(request.user)
 
-        # レシピデータを準備（Model層で実行）
         recipe_data = recipe.to_dict()
 
-        # 共通関数を使用して共有レシピを作成
         shared_recipe = SharedRecipe.create_shared_recipe_from_data(recipe_data, request.user)
 
         return ResponseHelper.create_success_response(
@@ -245,15 +237,12 @@ def shared_recipe_edit(request, token):
     steps = SharedRecipeStep.objects.filter(recipe=shared_recipe).order_by('step_number')
 
     if request.method == 'POST':
-        # Form層でバリデーション
         recipe_form = RecipeForm(request.POST)
         if recipe_form.is_valid():
-            # Model層のメソッドを使用してレシピとステップを更新
             shared_recipe.update_with_steps(recipe_form.data_to_save())
 
             return redirect('mypage')
         else:
-            # フォームエラーの場合は再表示
             steps = SharedRecipeStep.objects.filter(recipe=shared_recipe).order_by('step_number')
 
     return render(request, 'recipes/shared_recipe_edit.html', {
@@ -270,7 +259,6 @@ def retrieve_shared_recipe(request, token):
     except RecipeError as error:
         return error_response_from(error)
 
-    # モデルメソッドを使用してレスポンスデータを構築
     return ResponseHelper.create_data_response(shared_recipe.to_dict())
 
 
@@ -280,7 +268,6 @@ def get_preset_recipes(request):
     try:
         user = request.user
 
-        # 匿名ユーザーの場合は空のリストを返す
         if user.is_anonymous:
             user_preset_recipes = []
             default_preset_recipes = PresetRecipe.default_presets()

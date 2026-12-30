@@ -61,11 +61,9 @@ class SecurityUtils:
         generator = EmailChangeTokenGenerator(email) if email else default_token_generator
         token = generator.make_token(user)
 
-        # メールアドレスを決定（指定されていない場合はユーザーのメールアドレス）
         target_email = email or user.email
         encoded_email = urlsafe_base64_encode(force_bytes(target_email))
 
-        # 確認URLを生成
         confirmation_url = reverse(url_name, kwargs={
             'uidb64': uid,
             'token': token,
@@ -86,7 +84,6 @@ class SecurityUtils:
             return (None, None) if email else None
 
         if email:
-            # メールアドレス変更用の場合
             try:
                 decoded_email = force_str(urlsafe_base64_decode(email))
             except (TypeError, ValueError, OverflowError):
@@ -95,7 +92,6 @@ class SecurityUtils:
                 return None, None
             return user, decoded_email
 
-        # サインアップ用の場合
         if not default_token_generator.check_token(user, token):
             return None
         return user

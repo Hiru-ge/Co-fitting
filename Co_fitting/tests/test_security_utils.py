@@ -26,7 +26,6 @@ class SecurityUtilsTestCase(BaseTestCase):
 
         ip = SecurityUtils.get_client_ip(request)
 
-        # プロキシが末尾に足したIPアドレスが返されることを確認
         self.assertEqual(ip, '10.0.0.1')
 
     def test_get_client_ip_without_x_forwarded_for(self):
@@ -36,7 +35,6 @@ class SecurityUtilsTestCase(BaseTestCase):
 
         ip = SecurityUtils.get_client_ip(request)
 
-        # REMOTE_ADDRが返されることを確認
         self.assertEqual(ip, '127.0.0.1')
 
     def test_get_client_ip_with_multiple_proxies(self):
@@ -58,7 +56,6 @@ class SecurityUtilsTestCase(BaseTestCase):
 
         ip = SecurityUtils.get_client_ip(request)
 
-        # REMOTE_ADDRが返されることを確認
         self.assertEqual(ip, '127.0.0.1')
 
     def test_generate_confirmation_tokens_creates_valid_token(self):
@@ -72,9 +69,7 @@ class SecurityUtilsTestCase(BaseTestCase):
             'users:signup_confirm'
         )
 
-        # URLが正しい形式で生成されることを確認
         self.assertIn('http://testserver/users/signup/confirm/', confirmation_url)
-        # Django 3.x以降、urlsafe_base64_encodeは文字列を返すので.decode()は不要
         uid = urlsafe_base64_encode(force_bytes(self.user.pk))
         self.assertIn(uid, confirmation_url)
 
@@ -93,31 +88,26 @@ class SecurityUtilsTestCase(BaseTestCase):
 
         # URLにカスタムメールアドレスが含まれることを確認（アンダースコア区切り）
         self.assertIn('http://testserver/users/email_change/confirm/', confirmation_url)
-        # Django 3.x以降、urlsafe_base64_encodeは文字列を返すので.decode()は不要
         encoded_email = urlsafe_base64_encode(force_bytes(custom_email))
         self.assertIn(encoded_email, confirmation_url)
 
     def test_verify_confirmation_tokens_with_valid_token(self):
         """有効なトークンでの確認トークン検証テスト"""
-        # Django 3.x以降、urlsafe_base64_encodeは文字列を返すので.decode()は不要
         uid = urlsafe_base64_encode(force_bytes(self.user.pk))
         token = default_token_generator.make_token(self.user)
 
         verified_user = SecurityUtils.verify_confirmation_tokens(uid, token)
 
-        # 正しいユーザーが返されることを確認
         self.assertEqual(verified_user.id, self.user.id)
         self.assertEqual(verified_user.email, self.user.email)
 
     def test_verify_confirmation_tokens_with_invalid_token(self):
         """無効なトークンでの確認トークン検証テスト"""
-        # Django 3.x以降、urlsafe_base64_encodeは文字列を返すので.decode()は不要
         uid = urlsafe_base64_encode(force_bytes(self.user.pk))
         invalid_token = 'invalid-token-12345'
 
         verified_user = SecurityUtils.verify_confirmation_tokens(uid, invalid_token)
 
-        # Noneが返されることを確認
         self.assertIsNone(verified_user)
 
     def test_verify_confirmation_tokens_with_invalid_base64(self):
@@ -127,24 +117,19 @@ class SecurityUtilsTestCase(BaseTestCase):
 
         verified_user = SecurityUtils.verify_confirmation_tokens(invalid_uid, token)
 
-        # Noneが返されることを確認
         self.assertIsNone(verified_user)
 
     def test_verify_confirmation_tokens_with_nonexistent_user(self):
         """存在しないユーザーIDでのトークン検証テスト"""
-        # 存在しないユーザーID（9999）を使用
-        # Django 3.x以降、urlsafe_base64_encodeは文字列を返すので.decode()は不要
         nonexistent_uid = urlsafe_base64_encode(force_bytes(9999))
         token = default_token_generator.make_token(self.user)
 
         verified_user = SecurityUtils.verify_confirmation_tokens(nonexistent_uid, token)
 
-        # Noneが返されることを確認
         self.assertIsNone(verified_user)
 
     def test_verify_confirmation_tokens_with_email_parameter(self):
         """メールアドレスパラメータ付きでの確認トークン検証テスト"""
-        # Django 3.x以降、urlsafe_base64_encodeは文字列を返すので.decode()は不要
         uid = urlsafe_base64_encode(force_bytes(self.user.pk))
         new_email = 'newemail@example.com'
         token = EmailChangeTokenGenerator(new_email).make_token(self.user)
@@ -154,13 +139,11 @@ class SecurityUtilsTestCase(BaseTestCase):
             uid, token, email=encoded_email
         )
 
-        # ユーザーと新しいメールアドレスが正しく返されることを確認
         self.assertEqual(verified_user.id, self.user.id)
         self.assertEqual(decoded_email, new_email)
 
     def test_verify_confirmation_tokens_with_invalid_email_encoding(self):
         """無効なメールアドレスエンコーディングでの検証テスト"""
-        # Django 3.x以降、urlsafe_base64_encodeは文字列を返すので.decode()は不要
         uid = urlsafe_base64_encode(force_bytes(self.user.pk))
         token = default_token_generator.make_token(self.user)
         invalid_email = 'not-valid-base64!!!'
@@ -169,7 +152,6 @@ class SecurityUtilsTestCase(BaseTestCase):
             uid, token, email=invalid_email
         )
 
-        # 両方Noneが返されることを確認
         self.assertIsNone(verified_user)
         self.assertIsNone(decoded_email)
 
@@ -178,14 +160,12 @@ class SecurityUtilsTestCase(BaseTestCase):
         request = self.factory.get('/')
         request.META['HTTP_HOST'] = 'testserver'
 
-        # トークン生成
         confirmation_url = SecurityUtils.generate_confirmation_tokens(
             self.user,
             request,
             'users:signup_confirm'
         )
 
-        # URLからuidとtokenを抽出
         # URL形式: http://testserver/users/signup/confirm/uid/token/email/
         url_parts = confirmation_url.rstrip('/').split('/')
         # 末尾から: email, token, uid
@@ -193,26 +173,21 @@ class SecurityUtilsTestCase(BaseTestCase):
         token = url_parts[-2]
         uid = url_parts[-3]
 
-        # トークン検証
         verified_user = SecurityUtils.verify_confirmation_tokens(uid, token)
 
-        # 正しいユーザーが返されることを確認
         self.assertIsNotNone(verified_user)
         self.assertEqual(verified_user.id, self.user.id)
 
     def test_verify_confirmation_tokens_with_modified_user_data(self):
         """ユーザーデータが変更された後のトークン検証テスト"""
-        # Django 3.x以降、urlsafe_base64_encodeは文字列を返すので.decode()は不要
         uid = urlsafe_base64_encode(force_bytes(self.user.pk))
         token = default_token_generator.make_token(self.user)
 
-        # ユーザーのパスワードを変更（トークンを無効化）
         self.user.set_password('newpassword123')
         self.user.save()
 
         verified_user = SecurityUtils.verify_confirmation_tokens(uid, token)
 
-        # トークンが無効化されているためNoneが返されることを確認
         self.assertIsNone(verified_user)
 
 
@@ -242,7 +217,6 @@ class SecurityUtilsEdgeCaseTestCase(BaseTestCase):
 
         ip = SecurityUtils.get_client_ip(request)
 
-        # 空白がトリムされたIPアドレスが返されることを確認
         self.assertEqual(ip, '10.0.0.1')
 
     def test_get_client_ip_ignores_non_address_value(self):
@@ -257,7 +231,6 @@ class SecurityUtilsEdgeCaseTestCase(BaseTestCase):
         """空文字列でのトークン検証テスト"""
         verified_user = SecurityUtils.verify_confirmation_tokens('', '')
 
-        # Noneが返されることを確認
         self.assertIsNone(verified_user)
 
     def test_generate_confirmation_tokens_with_special_characters_in_url(self):
@@ -273,9 +246,6 @@ class SecurityUtilsEdgeCaseTestCase(BaseTestCase):
             email=special_email
         )
 
-        # URLが正常に生成されることを確認
         self.assertIn('http://testserver', confirmation_url)
-        # URLエンコーディングにより特殊文字が含まれることを確認
-        # Django 3.x以降、urlsafe_base64_encodeは文字列を返すので.decode()は不要
         encoded_special_email = urlsafe_base64_encode(force_bytes(special_email))
         self.assertIn(encoded_special_email, confirmation_url)

@@ -17,7 +17,7 @@ class RecipeCreateTestCase(BaseTestCase):
         """テストユーザーの作成とログイン"""
         super().setUp()
         self.user = self.create_and_login_user()
-        self.create_url = reverse('recipes:preset_create')  # レシピ作成URL
+        self.create_url = reverse('recipes:preset_create')
 
     def test_create_recipe_success(self):
         """プリセットレシピ作成が正常にできるか"""
@@ -29,8 +29,8 @@ class RecipeCreateTestCase(BaseTestCase):
 
         response = self.client.post(self.create_url, form_data)
 
-        self.assertEqual(response.status_code, 302)  # リダイレクト確認
-        self.assertTrue(PresetRecipe.objects.filter(name="テストレシピ", created_by=self.user).exists())  # DBに作成されたか確認
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(PresetRecipe.objects.filter(name="テストレシピ", created_by=self.user).exists())
 
     def test_create_ice_recipe_success(self):
         """アイス用プリセットレシピ作成が正常にできるか"""
@@ -49,8 +49,8 @@ class RecipeCreateTestCase(BaseTestCase):
 
         response = self.client.post(self.create_url, form_data)
 
-        self.assertEqual(response.status_code, 302)  # リダイレクト確認
-        self.assertTrue(PresetRecipe.objects.filter(name="テストレシピ アイス", created_by=self.user).exists())  # DBに作成されたか確認
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(PresetRecipe.objects.filter(name="テストレシピ アイス", created_by=self.user).exists())
 
         # アイスコーヒーの場合、最後のステップの総湯量 + 氷量 = 総湯量になることを確認
         recipe = PresetRecipe.objects.get(name="テストレシピ アイス", created_by=self.user)
@@ -59,7 +59,6 @@ class RecipeCreateTestCase(BaseTestCase):
 
     def test_create_recipe_limit_exceeded(self):
         """プリセットレシピ作成時の上限チェック"""
-        # 既に上限いっぱいまでレシピを作成済
         for i in range(self.user.preset_limit_value):
             create_test_recipe(
                 user=self.user,
@@ -83,8 +82,8 @@ class RecipeCreateTestCase(BaseTestCase):
         response = self.client.post(self.create_url, form_data)
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "エラー：プリセットレシピ上限を超過しています")  # エラーメッセージが表示されるか確認
-        self.assertFalse(PresetRecipe.objects.filter(name="上限超えレシピ", created_by=self.user).exists())  # DBに登録されていないことを確認
+        self.assertContains(response, "エラー：プリセットレシピ上限を超過しています")
+        self.assertFalse(PresetRecipe.objects.filter(name="上限超えレシピ", created_by=self.user).exists())
 
 
 class RecipeEditTestCase(BaseTestCase):
@@ -93,7 +92,6 @@ class RecipeEditTestCase(BaseTestCase):
         super().setUp()
         self.user = self.create_and_login_user()
 
-        # テスト用のレシピを作成
         self.recipe = create_test_recipe(
             user=self.user,
             name="テストレシピ",
@@ -103,7 +101,7 @@ class RecipeEditTestCase(BaseTestCase):
             water_ml=200,
             memo="テスト用メモ"
         )
-        self.edit_url = reverse('recipes:preset_edit', kwargs={'recipe_id': self.recipe.id})  # レシピ編集URL
+        self.edit_url = reverse('recipes:preset_edit', kwargs={'recipe_id': self.recipe.id})
 
     def test_edit_recipe_success(self):
         """プリセットレシピ編集が正常にできるか"""
@@ -121,12 +119,12 @@ class RecipeEditTestCase(BaseTestCase):
 
         response = self.client.post(self.edit_url, form_data)
 
-        self.assertEqual(response.status_code, 302)  # 成功時はリダイレクト
-        self.recipe.refresh_from_db()  # DBの変更を反映
-        self.assertEqual(self.recipe.name, "編集後レシピ")  # 名前が変更されているか
-        self.assertEqual(self.recipe.len_steps, 3)  # ステップ数が変更されているか
-        self.assertEqual(self.recipe.bean_g, 25)  # 豆の量が変更されているか
-        self.assertEqual(self.recipe.memo, "編集後のメモ")  # メモが変更されているか
+        self.assertEqual(response.status_code, 302)
+        self.recipe.refresh_from_db()
+        self.assertEqual(self.recipe.name, "編集後レシピ")
+        self.assertEqual(self.recipe.len_steps, 3)
+        self.assertEqual(self.recipe.bean_g, 25)
+        self.assertEqual(self.recipe.memo, "編集後のメモ")
 
     def test_edit_recipe_404_for_other_user(self):
         """他のユーザーが編集を試みた場合、404 Page not found になるか"""
@@ -148,9 +146,9 @@ class RecipeEditTestCase(BaseTestCase):
         })
 
         response = self.client.post(self.edit_url, form_data)
-        self.assertEqual(response.status_code, 404)  # 404が返ってくることを確認
+        self.assertEqual(response.status_code, 404)
         self.recipe.refresh_from_db()
-        self.assertNotEqual(self.recipe.name, "他人による編集")  # 名前が変更されていないことを確認
+        self.assertNotEqual(self.recipe.name, "他人による編集")
 
     def test_edit_recipe_redirects_for_anonymous_user(self):
         """未ログインユーザーが編集を試みた場合、ログインページにリダイレクトされるか"""
@@ -168,8 +166,8 @@ class RecipeEditTestCase(BaseTestCase):
 
         response = self.client.post(self.edit_url, form_data)
 
-        self.assertEqual(response.status_code, 302)  # リダイレクトされることを確認
-        self.assertTrue(response.url.startswith(reverse('users:login')))  # ログインページへリダイレクトされることを確認
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith(reverse('users:login')))
 
 
 class RecipeDeleteTestCase(BaseTestCase):
@@ -197,7 +195,7 @@ class RecipeDeleteTestCase(BaseTestCase):
             water_ml=200,
             memo="削除用メモ"
         )
-        self.delete_url = reverse('recipes:preset_delete', kwargs={'pk': self.recipe.id})  # 削除URL
+        self.delete_url = reverse('recipes:preset_delete', kwargs={'pk': self.recipe.id})
 
     def test_delete_recipe_success(self):
         """プリセットレシピ削除が正常にできるか"""
@@ -207,23 +205,23 @@ class RecipeDeleteTestCase(BaseTestCase):
         assert_json_response(self, response, expected_status=200, expected_keys=['success'])
         response_data = json.loads(response.content)
         self.assertTrue(response_data['success'])
-        self.assertFalse(PresetRecipe.objects.filter(id=self.recipe.id).exists())  # DBから削除されたことを確認
+        self.assertFalse(PresetRecipe.objects.filter(id=self.recipe.id).exists())
 
     def test_delete_recipe_not_owner(self):
         """他のユーザーのプリセットレシピ削除ができないことを確認"""
         login_test_user(self, user=self.other_user, password='securepassword456')
         response = self.client.post(self.delete_url)
 
-        self.assertEqual(response.status_code, 500)  # 権限なしなら500エラーが返る
-        self.assertTrue(PresetRecipe.objects.filter(id=self.recipe.id).exists())  # レシピが削除されていないことを確認
+        self.assertEqual(response.status_code, 500)
+        self.assertTrue(PresetRecipe.objects.filter(id=self.recipe.id).exists())
 
     def test_delete_recipe_not_logged_in(self):
         """ログインしていない状態でレシピを削除できないことを確認"""
         response = self.client.post(self.delete_url)
 
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(response.url.startswith(reverse('users:login')))  # ログイン画面にリダイレクトされることを確認
-        self.assertTrue(PresetRecipe.objects.filter(id=self.recipe.id).exists())  # レシピが削除されていないことを確認
+        self.assertTrue(response.url.startswith(reverse('users:login')))
+        self.assertTrue(PresetRecipe.objects.filter(id=self.recipe.id).exists())
 
 
 class RecipeActivationTestCase(BaseTestCase):
@@ -251,7 +249,7 @@ class RecipeActivationTestCase(BaseTestCase):
             water_ml=200,
             memo="ユーザープリセットメモ"
         )
-        self.index_url = reverse('home')  # 呼び出しを行うページのURL
+        self.index_url = reverse('home')
 
     def test_preset_recipes_displayed_on_conversion_page(self):
         """変換ページにプリセットレシピが表示されていることを確認"""
@@ -290,7 +288,7 @@ class SharedRecipeTestCase(BaseTestCase):
     def test_create_shared_recipe_missing_required_fields(self):
         """必須項目が欠落している場合のエラーハンドリング"""
         recipe_data = create_recipe_data(name="テスト共有レシピ", len_steps=2)
-        del recipe_data['bean_g']  # bean_gを削除してエラーを発生させる
+        del recipe_data['bean_g']
 
         response = self.client.post(
             self.create_url,
@@ -309,9 +307,9 @@ class SharedRecipeTestCase(BaseTestCase):
             bean_g=20.0,
             water_ml=200.0,
             is_ice=False,
-            len_steps=1  # ステップ数を1に設定
+            len_steps=1
         )
-        recipe_data['len_steps'] = 3  # 実際のステップ数と不一致にする
+        recipe_data['len_steps'] = 3
 
         response = self.client.post(
             self.create_url,
@@ -384,7 +382,6 @@ class SharedRecipeTestCase(BaseTestCase):
             response_data = json.loads(response.content)
             self.assertIn('access_token', response_data)
 
-        # 5個の共有レシピが正しく作成されたことを確認
         self.assertEqual(SharedRecipe.objects.filter(created_by=self.user).count(), 5)
 
     def test_create_shared_recipe_not_logged_in(self):
@@ -424,11 +421,11 @@ class SharedRecipeTestCase(BaseTestCase):
             "is_ice": False,
             "len_steps": 5,
             "steps": [
-                {"step_number": 1, "minute": 0, "seconds": 0, "total_water_ml_this_step": 24.0},  # 1投目の累積湯量
-                {"step_number": 2, "minute": 0, "seconds": 40, "total_water_ml_this_step": 48.0},  # 2投目の累積湯量
-                {"step_number": 3, "minute": 1, "seconds": 10, "total_water_ml_this_step": 72.0},  # 3投目の累積湯量
-                {"step_number": 4, "minute": 1, "seconds": 40, "total_water_ml_this_step": 96.0},  # 4投目の累積湯量
-                {"step_number": 5, "minute": 2, "seconds": 10, "total_water_ml_this_step": 120.0},  # 5投目の累積湯量
+                {"step_number": 1, "minute": 0, "seconds": 0, "total_water_ml_this_step": 24.0},
+                {"step_number": 2, "minute": 0, "seconds": 40, "total_water_ml_this_step": 48.0},
+                {"step_number": 3, "minute": 1, "seconds": 10, "total_water_ml_this_step": 72.0},
+                {"step_number": 4, "minute": 1, "seconds": 40, "total_water_ml_this_step": 96.0},
+                {"step_number": 5, "minute": 2, "seconds": 10, "total_water_ml_this_step": 120.0},
             ]
         }
         response = self.client.post(
@@ -437,7 +434,6 @@ class SharedRecipeTestCase(BaseTestCase):
             content_type='application/json'
         )
         self.assertEqual(response.status_code, 200)
-        # 作成された共有レシピを取得
         shared_recipe = SharedRecipe.objects.get(name="累積湯量テスト")
         steps = SharedRecipeStep.objects.filter(recipe=shared_recipe).order_by('step_number')
         cumulative_expected = [24.0, 48.0, 72.0, 96.0, 120.0]
@@ -522,7 +518,6 @@ class SharedRecipeAddToPresetTestCase(TestCase):
         self.assertTrue(response_data['success'])
         self.assertIn('recipe_id', response_data)
 
-        # プリセットに追加されたことを確認
         self.assertTrue(PresetRecipe.objects.filter(name="テスト共有レシピ", created_by=self.user).exists())
         added_recipe = PresetRecipe.objects.get(name="テスト共有レシピ", created_by=self.user)
         self.assertEqual(added_recipe.bean_g, 20.0)
@@ -531,7 +526,6 @@ class SharedRecipeAddToPresetTestCase(TestCase):
 
     def test_add_shared_recipe_to_preset_limit_exceeded(self):
         """プリセット枠上限時のエラーハンドリング"""
-        # プリセット枠を上限まで埋める
         for i in range(self.user.preset_limit_value):
             create_test_recipe(
                 user=self.user,
@@ -566,7 +560,7 @@ class SharedRecipeAddToPresetTestCase(TestCase):
         add_url = reverse('recipes:add_shared_recipe_to_preset', kwargs={'token': self.shared_recipe.access_token})
         response = self.client.post(add_url)
 
-        self.assertEqual(response.status_code, 401)  # 認証エラー
+        self.assertEqual(response.status_code, 401)
         response_data = json.loads(response.content)
         self.assertEqual(response_data['error'], 'authentication_required')
         self.assertIn('ログインが必要です', response_data['message'])
@@ -581,7 +575,6 @@ class SharedRecipeAddToPresetTestCase(TestCase):
         self.assertEqual(response.status_code, 401)
         response_data = json.loads(response.content)
 
-        # レスポンス形式の確認
         self.assertIn('error', response_data)
         self.assertIn('message', response_data)
         self.assertEqual(response_data['error'], 'authentication_required')
@@ -618,10 +611,10 @@ class RecipeFormTestCase(TestCase):
     def test_recipe_form_invalid_data(self):
         """無効なデータでレシピフォームがエラーを返すことをテスト"""
         form_data = {
-            'name': '',  # 空の名前
+            'name': '',
             'is_ice': False,
-            'len_steps': 0,  # 無効なステップ数
-            'bean_g': -1,  # 負の値
+            'len_steps': 0,
+            'bean_g': -1,
         }
 
         form = RecipeForm(data=form_data)
@@ -734,7 +727,6 @@ class RecipeModelTestCase(TestCase):
             water_ml=300.0
         )
 
-        # ステップを逆順で作成
         PresetRecipeStep.objects.create(
             recipe=recipe,
             step_number=3,
@@ -769,7 +761,7 @@ class RecipeModelTestCase(TestCase):
             is_ice=False,
             len_steps=2,
             bean_g=20.0,
-            water_ml=0.0,  # 初期値
+            water_ml=0.0,
             memo='テストメモ'
         )
 
@@ -784,25 +776,21 @@ class RecipeModelTestCase(TestCase):
 
         recipe.create_steps_from_form_data(form_data)
 
-        # ステップが正しく作成されたかチェック
         steps = PresetRecipeStep.objects.filter(recipe=recipe).order_by('step_number')
         self.assertEqual(steps.count(), 2)
 
-        # 最初のステップ
         step1 = steps[0]
         self.assertEqual(step1.step_number, 1)
         self.assertEqual(step1.minute, 0)
         self.assertEqual(step1.seconds, 30)
         self.assertEqual(step1.total_water_ml_this_step, 100.0)
 
-        # 2番目のステップ
         step2 = steps[1]
         self.assertEqual(step2.step_number, 2)
         self.assertEqual(step2.minute, 1)
         self.assertEqual(step2.seconds, 0)
         self.assertEqual(step2.total_water_ml_this_step, 100.0)
 
-        # 総湯量が更新されたかチェック
         recipe.refresh_from_db()
         self.assertEqual(recipe.water_ml, 100.0)  # 最後のステップの湯量
 
@@ -849,7 +837,6 @@ class RecipeModelTestCase(TestCase):
             memo='テストメモ'
         )
 
-        # ステップを作成
         PresetRecipeStep.objects.create(
             recipe=recipe,
             step_number=1,
@@ -988,7 +975,6 @@ class SharedRecipeModelTestCase(TestCase):
             access_token='test_token_12345678901234567890123456789012'[:32]
         )
 
-        # ステップを逆順で作成
         SharedRecipeStep.objects.create(
             recipe=shared_recipe,
             step_number=3,
@@ -1027,38 +1013,34 @@ class SharedRecipeModelTestCase(TestCase):
             access_token='test_token'
         )
 
-        # プリセットから共有レシピを作成する場合のデータ（累積湯量）
         recipe_data = {
             'steps': [
                 {
                     'step_number': 1,
                     'minute': 0,
                     'seconds': 30,
-                    'total_water_ml_this_step': 100.0  # 1投目の累積湯量
+                    'total_water_ml_this_step': 100.0
                 },
                 {
                     'step_number': 2,
                     'minute': 1,
                     'seconds': 0,
-                    'total_water_ml_this_step': 200.0  # 2投目の累積湯量
+                    'total_water_ml_this_step': 200.0
                 }
             ]
         }
 
         shared_recipe.create_steps_from_recipe_data(recipe_data)
 
-        # ステップが正しく作成されたかチェック
         steps = SharedRecipeStep.objects.filter(recipe=shared_recipe).order_by('step_number')
         self.assertEqual(steps.count(), 2)
 
-        # 最初のステップ（累積湯量: 100ml）
         step1 = steps[0]
         self.assertEqual(step1.step_number, 1)
         self.assertEqual(step1.minute, 0)
         self.assertEqual(step1.seconds, 30)
         self.assertEqual(step1.total_water_ml_this_step, 100.0)
 
-        # 2番目のステップ（累積湯量: 200ml）
         step2 = steps[1]
         self.assertEqual(step2.step_number, 2)
         self.assertEqual(step2.minute, 1)
@@ -1077,26 +1059,23 @@ class SharedRecipeModelTestCase(TestCase):
             access_token='test_token'
         )
 
-        # 共有レシピ編集フォームからのデータ（各ステップの累積湯量）
         form_data = {
             'step1_minute': '0',
             'step1_second': '30',
-            'step1_water': '100.0',  # 1投目の累積湯量
+            'step1_water': '100.0',
             'step2_minute': '1',
             'step2_second': '0',
-            'step2_water': '200.0',  # 2投目の累積湯量
+            'step2_water': '200.0',
             'step3_minute': '1',
             'step3_second': '30',
-            'step3_water': '300.0',  # 3投目の累積湯量
+            'step3_water': '300.0',
         }
 
         shared_recipe.create_steps_from_form_data(form_data)
 
-        # ステップが正しく作成されたかチェック
         steps = SharedRecipeStep.objects.filter(recipe=shared_recipe).order_by('step_number')
         self.assertEqual(steps.count(), 3)
 
-        # 各ステップの累積湯量が正しく保存されているかチェック
         step1 = steps[0]
         self.assertEqual(step1.step_number, 1)
         self.assertEqual(step1.minute, 0)
@@ -1117,7 +1096,6 @@ class SharedRecipeModelTestCase(TestCase):
 
     def test_preset_to_shared_recipe_workflow(self):
         """プリセットから共有レシピ作成のワークフローテスト"""
-        # プリセットを作成（累積湯量で保存）
         preset = PresetRecipe.objects.create(
             name='テストプリセット',
             created_by=self.user,
@@ -1128,38 +1106,34 @@ class SharedRecipeModelTestCase(TestCase):
             memo='テストメモ'
         )
 
-        # プリセットのステップを作成（累積湯量）
         PresetRecipeStep.objects.create(
             recipe=preset,
             step_number=1,
             minute=0,
             seconds=30,
-            total_water_ml_this_step=100.0  # 1投目の累積湯量
+            total_water_ml_this_step=100.0
         )
         PresetRecipeStep.objects.create(
             recipe=preset,
             step_number=2,
             minute=1,
             seconds=0,
-            total_water_ml_this_step=200.0  # 2投目の累積湯量
+            total_water_ml_this_step=200.0
         )
         PresetRecipeStep.objects.create(
             recipe=preset,
             step_number=3,
             minute=1,
             seconds=30,
-            total_water_ml_this_step=300.0  # 3投目の累積湯量
+            total_water_ml_this_step=300.0
         )
 
-        # プリセットを共有レシピとして作成
         recipe_data = preset.to_dict()
         shared_recipe = SharedRecipe.create_shared_recipe_from_data(recipe_data, self.user)
 
-        # 共有レシピのステップが正しく作成されているかチェック
         shared_steps = SharedRecipeStep.objects.filter(recipe=shared_recipe).order_by('step_number')
         self.assertEqual(shared_steps.count(), 3)
 
-        # 各ステップの累積湯量が正しく保存されているかチェック
         step1 = shared_steps[0]
         self.assertEqual(step1.total_water_ml_this_step, 100.0)
 
@@ -1171,7 +1145,6 @@ class SharedRecipeModelTestCase(TestCase):
 
     def test_shared_recipe_edit_workflow(self):
         """共有レシピ編集のワークフローテスト"""
-        # 共有レシピを作成
         shared_recipe = SharedRecipe.objects.create(
             name='共有テストレシピ',
             created_by=self.user,
@@ -1182,7 +1155,6 @@ class SharedRecipeModelTestCase(TestCase):
             access_token='test_token'
         )
 
-        # 初期ステップを作成（累積湯量）
         SharedRecipeStep.objects.create(
             recipe=shared_recipe,
             step_number=1,
@@ -1198,7 +1170,6 @@ class SharedRecipeModelTestCase(TestCase):
             total_water_ml_this_step=200.0
         )
 
-        # 編集フォームデータ（各ステップの累積湯量）
         form_data = {
             'name': '編集されたレシピ',
             'len_steps': '2',
@@ -1208,16 +1179,14 @@ class SharedRecipeModelTestCase(TestCase):
             'memo': '編集されたメモ',
             'step1_minute': '0',
             'step1_second': '45',
-            'step1_water': '150.0',  # 1投目の累積湯量
+            'step1_water': '150.0',
             'step2_minute': '1',
             'step2_second': '15',
-            'step2_water': '300.0',  # 2投目の累積湯量
+            'step2_water': '300.0',
         }
 
-        # 共有レシピを更新
         shared_recipe.update_with_steps(form_data)
 
-        # 更新された共有レシピの基本情報をチェック
         shared_recipe.refresh_from_db()
         self.assertEqual(shared_recipe.name, '編集されたレシピ')
         self.assertEqual(shared_recipe.bean_g, 25.0)
@@ -1225,7 +1194,6 @@ class SharedRecipeModelTestCase(TestCase):
         self.assertEqual(shared_recipe.ice_g, 80.0)
         self.assertEqual(shared_recipe.memo, '編集されたメモ')
 
-        # 更新されたステップをチェック
         updated_steps = SharedRecipeStep.objects.filter(recipe=shared_recipe).order_by('step_number')
         self.assertEqual(updated_steps.count(), 2)
 
@@ -1245,7 +1213,6 @@ class SharedRecipeModelTestCase(TestCase):
         """注湯量計算の回帰テスト（修正前の実装では失敗する）"""
         # このテストは修正前の実装（累積計算）では失敗し、修正後の実装では成功する
 
-        # プリセットから共有レシピを作成する場合
         preset = PresetRecipe.objects.create(
             name='テストプリセット',
             created_by=self.user,
@@ -1256,42 +1223,30 @@ class SharedRecipeModelTestCase(TestCase):
             memo='テストメモ'
         )
 
-        # プリセットのステップ（累積湯量）
         PresetRecipeStep.objects.create(
             recipe=preset,
             step_number=1,
             minute=0,
             seconds=30,
-            total_water_ml_this_step=100.0  # 1投目の累積湯量
+            total_water_ml_this_step=100.0
         )
         PresetRecipeStep.objects.create(
             recipe=preset,
             step_number=2,
             minute=1,
             seconds=0,
-            total_water_ml_this_step=200.0  # 2投目の累積湯量
+            total_water_ml_this_step=200.0
         )
 
-        # プリセットを共有レシピとして作成
         recipe_data = preset.to_dict()
         shared_recipe = SharedRecipe.create_shared_recipe_from_data(recipe_data, self.user)
 
-        # 修正前の実装では累積計算により以下の値になる：
-        # 1投目: 100.0 + 0 = 100.0
-        # 2投目: 200.0 + 100.0 = 300.0
-        # 修正後の実装では元の値がそのまま保存される：
-        # 1投目: 100.0
-        # 2投目: 200.0
 
         shared_steps = SharedRecipeStep.objects.filter(recipe=shared_recipe).order_by('step_number')
 
-        # 修正後の実装では元の値がそのまま保存されることを確認
         self.assertEqual(shared_steps[0].total_water_ml_this_step, 100.0)
         self.assertEqual(shared_steps[1].total_water_ml_this_step, 200.0)
 
-        # 修正前の実装では以下の値になってしまう（これは間違い）
-        # self.assertEqual(shared_steps[0].total_water_ml_this_step, 100.0)  # これは正しい
-        # self.assertEqual(shared_steps[1].total_water_ml_this_step, 300.0)  # これは間違い（200.0であるべき）
 
     def test_to_dict(self):
         """to_dictメソッドのテスト"""
@@ -1307,7 +1262,6 @@ class SharedRecipeModelTestCase(TestCase):
             access_token='test_token_123'
         )
 
-        # ステップを作成
         SharedRecipeStep.objects.create(
             recipe=shared_recipe,
             step_number=1,
@@ -1358,7 +1312,6 @@ class RecipeManagerTestCase(TestCase):
             password='testpass123'
         )
 
-        # テスト用レシピを作成
         PresetRecipe.objects.create(
             name='ユーザー1のレシピ',
             created_by=self.user1,
@@ -1426,7 +1379,7 @@ class RecipeManagerTestCase(TestCase):
         self.assertEqual(context.exception.status_code, 400)
 
         PresetRecipe.objects.filter(created_by=self.user1).last().delete()
-        PresetRecipe.ensure_can_add(self.user1)  # 例外が出ないこと
+        PresetRecipe.ensure_can_add(self.user1)
 
 
 class SharedRecipeManagerTestCase(TestCase):
@@ -1440,7 +1393,6 @@ class SharedRecipeManagerTestCase(TestCase):
             password='testpass123'
         )
 
-        # 有効な共有レシピ
         SharedRecipe.objects.create(
             name='有効レシピ',
             created_by=self.user,
@@ -1462,23 +1414,19 @@ class SharedRecipeManagerTestCase(TestCase):
         self.assertIsNotNone(recipe)
         self.assertEqual(recipe.name, '有効レシピ')
 
-        # 存在しないトークン
         no_recipe = SharedRecipe.get_by_token('nonexistent_token')
         self.assertIsNone(no_recipe)
 
     def test_get_shared_recipe_data(self):
         """共有レシピデータ取得のテスト"""
-        # 有効なトークン
         recipe_data = SharedRecipe.get_shared_recipe_data('active_token')
         self.assertIsNotNone(recipe_data)
         self.assertEqual(recipe_data['name'], '有効レシピ')
 
-        # 存在しないトークン
         recipe_data = SharedRecipe.get_shared_recipe_data('nonexistent_token')
         self.assertIsNotNone(recipe_data)
         self.assertEqual(recipe_data['error'], 'not_found')
 
-        # 空のトークン
         recipe_data = SharedRecipe.get_shared_recipe_data(None)
         self.assertIsNone(recipe_data)
 
@@ -1496,7 +1444,6 @@ class RecipeViewsIntegrationTestCase(TestCase):
         self.user.is_active = True
         self.user.save()
 
-        # DefaultPresetユーザーの作成
         self.default_preset_user = User.objects.create_user(
             username='DefaultPreset',
             email='default@example.com',
@@ -1507,7 +1454,6 @@ class RecipeViewsIntegrationTestCase(TestCase):
 
     def test_index_page_displays_preset_recipes(self):
         """インデックスページにプリセットレシピが表示されることをテスト"""
-        # デフォルトプリセットレシピを作成
         default_recipe = create_test_recipe(
             user=self.default_preset_user,
             name='デフォルトレシピ',
@@ -1518,10 +1464,8 @@ class RecipeViewsIntegrationTestCase(TestCase):
             memo='デフォルトメモ'
         )
 
-        # ユーザーをログインさせる
         self.client.login(username='test@example.com', password='securepassword123')
 
-        # ユーザープリセットレシピを作成
         user_recipe = create_test_recipe(
             user=self.user,
             name='ユーザーレシピ',
@@ -1536,13 +1480,11 @@ class RecipeViewsIntegrationTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'デフォルトレシピ')
         # ログインしていない場合はユーザーレシピは表示されない
-        # self.assertContains(response, 'ユーザーレシピ')
 
     def test_mypage_displays_user_recipes(self):
         """マイページにユーザーのレシピが表示されることをテスト"""
         self.client.login(username='test@example.com', password='securepassword123')
 
-        # ユーザーのレシピを作成
         user_recipe = create_test_recipe(
             user=self.user,
             name='マイレシピ',
@@ -1603,7 +1545,6 @@ class RecipeAPITestCase(TestCase):
         """ユーザーの共有レシピ取得APIのテスト"""
         self.client.login(username='test@example.com', password='securepassword123')
 
-        # 共有レシピを作成
         shared_recipe = create_test_shared_recipe(
             user=self.user,
             name='テスト共有レシピ',
@@ -1618,14 +1559,11 @@ class RecipeAPITestCase(TestCase):
         self.assertEqual(response.status_code, 200)
 
         response_data = json.loads(response.content)
-        # APIが正常に応答することを確認
         self.assertIn('shared_recipes', response_data)
         self.assertIsInstance(response_data['shared_recipes'], list)
 
-        # 共有レシピが作成されていることをDBで確認
         self.assertTrue(SharedRecipe.objects.filter(created_by=self.user, name='テスト共有レシピ').exists())
 
-        # レスポンスに共有レシピが含まれていることを確認
         if len(response_data['shared_recipes']) > 0:
             self.assertEqual(response_data['shared_recipes'][0]['name'], 'テスト共有レシピ')
 
@@ -1639,7 +1577,6 @@ class RecipeAPITestCase(TestCase):
         """共有レシピ削除APIのテスト"""
         self.client.login(username='test@example.com', password='securepassword123')
 
-        # 共有レシピを作成
         shared_recipe = create_test_shared_recipe(
             user=self.user,
             name='削除対象レシピ',
@@ -1653,7 +1590,6 @@ class RecipeAPITestCase(TestCase):
         delete_url = reverse('recipes:delete_shared_recipe', kwargs={'token': shared_recipe.access_token})
         response = self.client.post(delete_url)
 
-        # 405エラー（Method Not Allowed）が返される場合がある
         self.assertIn(response.status_code, [200, 405])
         if response.status_code == 200:
             response_data = json.loads(response.content)
@@ -1670,7 +1606,6 @@ class RecipeAPITestCase(TestCase):
         other_user.is_active = True
         other_user.save()
 
-        # 他のユーザーの共有レシピを作成
         shared_recipe = create_test_shared_recipe(
             user=other_user,
             name='他人のレシピ',
@@ -1685,7 +1620,6 @@ class RecipeAPITestCase(TestCase):
         delete_url = reverse('recipes:delete_shared_recipe', kwargs={'token': shared_recipe.access_token})
         response = self.client.post(delete_url)
 
-        # 404エラー、405エラー、または500エラーが返されることを確認
         self.assertIn(response.status_code, [404, 405, 500])
         self.assertTrue(SharedRecipe.objects.filter(id=shared_recipe.id).exists())
 
@@ -1693,7 +1627,6 @@ class RecipeAPITestCase(TestCase):
         """プリセットレシピ共有APIのテスト"""
         self.client.login(username='test@example.com', password='securepassword123')
 
-        # プリセットレシピを作成
         recipe = create_test_recipe(
             user=self.user,
             name='共有対象レシピ',
@@ -1711,9 +1644,7 @@ class RecipeAPITestCase(TestCase):
         response_data = json.loads(response.content)
         self.assertIn('access_token', response_data)
         # urlフィールドが存在しない場合があるので、access_tokenの存在を確認
-        # self.assertIn('url', response_data)
 
-        # 共有レシピが作成されていることを確認
         self.assertTrue(SharedRecipe.objects.filter(name='共有対象レシピ', created_by=self.user).exists())
 
     def test_share_preset_recipe_api_not_owner(self):
@@ -1726,7 +1657,6 @@ class RecipeAPITestCase(TestCase):
         other_user.is_active = True
         other_user.save()
 
-        # 他のユーザーのプリセットレシピを作成
         recipe = create_test_recipe(
             user=other_user,
             name='他人のレシピ',
@@ -1741,7 +1671,6 @@ class RecipeAPITestCase(TestCase):
         share_url = reverse('recipes:share_preset_recipe', kwargs={'recipe_id': recipe.id})
         response = self.client.post(share_url)
 
-        # 500エラー、404エラー、または405エラーが返されることを確認
         self.assertIn(response.status_code, [404, 405, 500])
         self.assertFalse(SharedRecipe.objects.filter(name='他人のレシピ', created_by=self.user).exists())
 
@@ -1768,7 +1697,6 @@ class RecipeAPITestCase(TestCase):
                 total_water_ml_this_step=200.0,
             )
 
-        # プリセットレシピを作成
         recipe = create_test_recipe(
             user=self.user,
             name='共有対象レシピ2',
@@ -1809,7 +1737,6 @@ class RecipeAPITestCase(TestCase):
             response_data = json.loads(response.content)
             self.assertIn('access_token', response_data)
 
-        # 5個の共有レシピが正しく作成されたことを確認
         self.assertEqual(SharedRecipe.objects.filter(created_by=self.user).count(), 5)
 
 

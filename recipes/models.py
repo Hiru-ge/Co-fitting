@@ -25,7 +25,6 @@ class BaseRecipe(models.Model):
 
     def to_dict(self):
         """レシピを辞書形式に変換するメソッド"""
-        # ステップデータを取得
         steps = self.get_steps()
         steps_data = [
             {
@@ -37,7 +36,6 @@ class BaseRecipe(models.Model):
             for step in steps
         ]
 
-        # 基本情報を構築
         base_data = {
             'name': self.name,
             'is_ice': self.is_ice,
@@ -49,7 +47,6 @@ class BaseRecipe(models.Model):
             'steps': steps_data
         }
 
-        # サブクラス固有のデータを追加
         return self.add_specific_fields_to_dict(base_data)
 
     def get_steps(self):
@@ -70,7 +67,6 @@ class BaseRecipe(models.Model):
             second = form_data.get(f'step{step_number}_second')
 
             if total_water_ml_this_step and minute and second:
-                # ステップを作成
                 self.create_step(
                     step_number=step_number,
                     minute=int(minute),
@@ -79,9 +75,7 @@ class BaseRecipe(models.Model):
                 )
                 total_water_ml = float(total_water_ml_this_step)
 
-        # 最後のステップの総湯量をレシピの総湯量として設定
         if total_water_ml > 0:
-            # アイスコーヒーの場合は氷量を足す
             if self.is_ice and self.ice_g:
                 self.water_ml = total_water_ml + self.ice_g
             else:
@@ -96,7 +90,6 @@ class BaseRecipe(models.Model):
 
     def update_with_steps(self, form_data):
         """ステップを含めてレシピを更新する"""
-        # サブクラスで実装
         raise NotImplementedError("サブクラスで実装してください")
 
     def update_from_form_data(self, form_data):
@@ -173,9 +166,8 @@ class PresetRecipe(BaseRecipe):
         """ユーザーとステップを含めてレシピを作成する"""
         self.created_by = user
         # まずレシピを保存（water_mlは後で設定）
-        self.water_ml = 0  # 一時的に0を設定
+        self.water_ml = 0
         self.save()
-        # ステップを作成（water_mlが設定される）
         self.create_steps_from_form_data(form_data)
         return self
 
@@ -184,10 +176,8 @@ class PresetRecipe(BaseRecipe):
         self.update_from_form_data(form_data)
         self.save()
 
-        # 既存のステップを削除
         PresetRecipeStep.objects.filter(recipe=self).delete()
 
-        # 新しいステップを作成
         self.create_steps_from_form_data(form_data)
         return self
 
@@ -197,7 +187,7 @@ class PresetRecipeStep(BaseRecipeStep):
     recipe = models.ForeignKey(to=PresetRecipe, on_delete=models.CASCADE, related_name='steps')
 
     class Meta:
-        ordering = ['step_number']  # 手順の順番で並べる
+        ordering = ['step_number']
 
     def __str__(self):
         return f"Step {self.step_number} for {self.recipe.name}"
@@ -245,7 +235,6 @@ class SharedRecipe(BaseRecipe):
             access_token=access_token
         )
 
-        # Model層のメソッドを使用してステップを作成
         shared_recipe.create_steps_from_recipe_data(recipe_data)
 
         return shared_recipe
@@ -281,7 +270,6 @@ class SharedRecipe(BaseRecipe):
         PresetRecipe.ensure_can_add(user)
 
         try:
-            # 共有レシピをプリセットとして複製
             new_recipe = PresetRecipe.objects.create(
                 name=shared_recipe.name,
                 created_by=user,
@@ -293,7 +281,6 @@ class SharedRecipe(BaseRecipe):
                 memo=shared_recipe.memo or ''
             )
 
-            # ステップを複製
             shared_steps = SharedRecipeStep.objects.filter(recipe=shared_recipe).order_by('step_number')
             for shared_step in shared_steps:
                 PresetRecipeStep.objects.create(
@@ -366,12 +353,10 @@ class SharedRecipe(BaseRecipe):
     def update_with_steps(self, form_data):
         """ステップを含めて共有レシピを更新する"""
         self.update_from_form_data(form_data)
-        self.save()  # 基本情報を保存
+        self.save()
 
-        # 既存のステップを削除
         SharedRecipeStep.objects.filter(recipe=self).delete()
 
-        # 新しいステップを作成
         self.create_steps_from_form_data(form_data)
         return self
 

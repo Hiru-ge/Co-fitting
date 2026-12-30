@@ -26,7 +26,6 @@ self.addEventListener('fetch', event => {
   );
 });
 
-// ナビゲーション制御
 self.addEventListener('activate', event => {
   event.waitUntil(
     clients.claim()

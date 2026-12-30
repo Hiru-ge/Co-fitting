@@ -65,7 +65,6 @@ class UserManager(BaseUserManager):
         user.is_active = False
         form.save()
 
-        # トークン生成とメール送信
         confirmation_link = SecurityUtils.generate_confirmation_tokens(
             user, request, "users:signup_confirm"
         )
@@ -121,7 +120,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     REQUIRED_FIELDS = ['username']
 
     class Meta:
-        db_table = "User"   # テーブル名
+        db_table = "User"
 
     def __str__(self):
         return self.email

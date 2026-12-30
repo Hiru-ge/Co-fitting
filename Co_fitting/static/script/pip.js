@@ -24,7 +24,6 @@ $(document).ready(function() {
     // ユーティリティ関数
     // ========================================
 
-    // 共通の非表示スタイルを生成
     function createHiddenElementStyle(width, height) {
         return {
             position: 'fixed',
@@ -38,7 +37,6 @@ $(document).ready(function() {
         };
     }
 
-    // Canvas要素を生成
     function createPipCanvas() {
         const canvas = document.createElement('canvas');
         canvas.id = 'pip-canvas';
@@ -49,7 +47,6 @@ $(document).ready(function() {
         return canvas;
     }
 
-    // Video要素を生成
     function createPipVideo() {
         const video = document.createElement('video');
         video.id = 'pip-video';
@@ -61,14 +58,12 @@ $(document).ready(function() {
         return video;
     }
 
-    // PiP対応判定
     function isPictureInPictureSupported(videoElement) {
         return document.pictureInPictureEnabled ||
                (videoElement.webkitSupportsPresentationMode &&
                 typeof videoElement.webkitSetPresentationMode === 'function');
     }
 
-    // レシピテーブルの存在チェック
     function hasConvertedRecipe() {
         const $recipeTable = $('.recipe-output');
         return $recipeTable.length > 0 && $recipeTable.find('tr').length > 1;
@@ -78,13 +73,11 @@ $(document).ready(function() {
     // Canvas描画関連
     // ========================================
 
-    // 背景を描画
     function drawBackground(ctx, width, height) {
         ctx.fillStyle = PIP_CONFIG.BACKGROUND_COLOR;
         ctx.fillRect(0, 0, width, height);
     }
 
-    // ヘッダーを描画
     function drawHeader(ctx, width) {
         ctx.fillStyle = PIP_CONFIG.TEXT_COLOR;
         ctx.font = PIP_CONFIG.HEADER_FONT;
@@ -97,7 +90,6 @@ $(document).ready(function() {
         ctx.textAlign = 'right';
         ctx.fillText('総注湯量', width - PIP_CONFIG.PADDING_X, PIP_CONFIG.HEADER_Y);
 
-        // 区切り線
         ctx.strokeStyle = PIP_CONFIG.TEXT_COLOR;
         ctx.beginPath();
         ctx.moveTo(10, PIP_CONFIG.DIVIDER_Y);
@@ -105,7 +97,6 @@ $(document).ready(function() {
         ctx.stroke();
     }
 
-    // データ行を描画
     function drawRecipeData(ctx, width) {
         const $recipeTable = $('.recipe-output');
         let yPos = PIP_CONFIG.DATA_START_Y;
@@ -135,7 +126,6 @@ $(document).ready(function() {
         ctx.fillRect(0, 0, 1, 1);
     }
 
-    // レシピテーブル全体をCanvasに描画
     function drawRecipeToCanvas(canvas) {
         const ctx = canvas.getContext('2d');
         const width = canvas.width;
@@ -186,7 +176,6 @@ $(document).ready(function() {
         loop();
     }
 
-    // Videoストリームを初期化
     function initializeVideoStream(video, canvas) {
         if (video.srcObject) return;
 
@@ -196,7 +185,6 @@ $(document).ready(function() {
         video.srcObject = stream;
     }
 
-    // PiPモードを起動
     async function enterPictureInPicture(video) {
         await video.play();
 
@@ -208,7 +196,6 @@ $(document).ready(function() {
         }
     }
 
-    // PiPボタンクリック時の処理
     async function handlePipButtonClick(canvas, video) {
         if (!hasConvertedRecipe()) {
             ModalWindow.showError('変換後レシピがありません。先にレシピを変換してください。');
@@ -221,7 +208,6 @@ $(document).ready(function() {
             initializeVideoStream(video, canvas);
             await enterPictureInPicture(video);
 
-            // GA4カスタムイベント: pip_start
             if (typeof gtag === 'function') {
                 gtag('event', 'pip_start');
             }
@@ -238,7 +224,6 @@ $(document).ready(function() {
     const pipCanvas = createPipCanvas();
     const pipVideo = createPipVideo();
 
-    // PiP機能が利用可能かチェック
     const isPipSupported = isPictureInPictureSupported(pipVideo);
     if (!isPipSupported) {
         return; // PiP非対応の場合は早期リターン

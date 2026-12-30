@@ -23,14 +23,13 @@ from django.conf.urls.static import static
 from .sitemaps import sitemaps
 
 urlpatterns = [
-    path('', recipe_views.index, name='home'),           # トップページ（変換）
+    path('', recipe_views.index, name='home'),
     path('index/', recipe_views.index, name='home'),
     path('lp/', recipe_views.landing_page, name='landing_page'),
     path('mypage/', recipe_views.mypage, name='mypage'), # マイページ
-    path('recipes/', include('recipes.urls')),           # その他レシピ関連
+    path('recipes/', include('recipes.urls')),
     path('articles/', include('articles.urls')),
     path('users/', include('users.urls')),
-    # SEO: サイトマップとrobots.txt
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),
     path('robots.txt', TemplateView.as_view(template_name='robots.txt', content_type='text/plain')),
 ]

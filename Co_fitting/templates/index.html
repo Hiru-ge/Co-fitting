@@ -17,7 +17,6 @@
         </div>
     </div>
 
-    <!-- コンテンツはFlexBoxでレイアウト指定する -->
     <div class="container container--index">
         <div id="preset-recipe-div" class="item item--wide">
             <h3 class="accordion-head">
@@ -44,26 +43,22 @@
         <div class="item item--wide origin-recipe-div">
             <h3>変換前レシピ入力欄</h3>
             <form action="#">
-                <!--変換前レシピの投数入力欄-->
                 <div>
                     <label for="pour-times-input">レシピの投数: </label>
                     <input type="text" id="pour-times-input" maxlength="1"> 投
                 </div>
-                <!--変換前レシピの豆量入力欄-->
                 <div>
                     <label for="bean-input">レシピの豆量(g): </label>
                     <input type="text" id="bean-input" maxlength="2"> g
                 </div>
-                <!-- 変換前レシピの比率表示欄 -->
                 <div>
                     <p>豆と湯の比率: 1:<span id="origin-ratio"></span></p>
                 </div>
                 <div class="ice_g-div">
                 </div>
-                <!--変換前レシピの入力欄(pour-times-inputの投数分だけフォームを生成)-->
                 <h4>レシピ</h4>
                 <p>投数 経過時間 総注湯量</p>
-                <div class="origin-process"><!--変換前レシピの入力欄を生成するためのdiv-->
+                <div class="origin-process">
                     <!-- 1･2投目は確実に使うだろうから最初から表示しておく -->
                     <div class="pour-step1">
                         <label>1投目</label>
@@ -76,13 +71,11 @@
                         <input type="number" class="pour-ml wide-input" name="step2_water" min="1" maxlength="3" required> ml
                     </div>
                 </div>
-                <!-- 出来上がり量表示欄 -->
                 <div class="origin-total-output-div ice-mode-show">
                     <p>出来上がり量: <span class="origin-total-output"></span> ml</p>
                 </div>
             </form>
             
-            <!-- 元レシピメモ欄 -->
             <div class="memo-section">
                 <h4 class="accordion-head">
                     <div class="accordion-toggle">></div>
@@ -96,7 +89,6 @@
             </div>
         </div> <!--/変換前レシピの入力欄-->
 
-        <!--変換目標入力欄-->
         <div class="item item--wide target-recipe-div">
             <form action="#">
                 <h3>変換目標入力欄</h3>
@@ -113,7 +105,6 @@
                     <input type="text" id="ratio-target" class="targetBrewParameter wide-input">
                 </div>
                 <div>
-                    <!-- 単純な倍率での入力 -->
                     <label for="magnification">倍率: </label>
                     <input type="text" id="magnification" class="targetBrewParameter wide-input">倍
                 </div>
@@ -133,13 +124,11 @@
             </form>
         </div> <!--/item:変換目標入力欄-->
 
-        <!--変換後レシピの出力欄-->
         <div class="item item--wide output-recipe-div">
             <h3>変換後レシピ</h3>
             <p>豆量: <span class="bean-output"></span> g</p>
             <p>総湯量: <span class="water-output wide-input"></span> ml</p>
             <p class="ice-mode-show">氷量: <span class="ice-output wide-input"></span> g</p>
-            <!-- 左に変換結果、右下の空きにPiPボタンと共有ボタンを置く -->
             <div class="output-bottom-row">
                 <div>
                     <table class="recipe-output">
@@ -152,7 +141,6 @@
                 </div>
             </div>
             
-            <!-- 変換後レシピメモ欄 -->
             <div class="memo-section">
                 <h4 class="accordion-head">
                     <div class="accordion-toggle">></div>
@@ -166,14 +154,13 @@
             </div>
         </div> <!-- /item:変換後レシピの出力欄 -->
 
-        <!--ストップウォッチ-->
         <div class="item item--wide timer-div">
             <h3 class="accordion-head">
                 <div class="accordion-toggle">></div>
                 <p>ストップウォッチ</p>
             </h3>
             <div class="timer-items">
-                <p id="time" class="timer-item accordion-item">00:00</p> <!--ここに時間表示-->
+                <p id="time" class="timer-item accordion-item">00:00</p>
                 <div id="timer-buttons" class="timer-item accordion-item">
                     <button class="timer-button" id="start">▶</button>
                     <button class="timer-button" id="stop">■</button>
@@ -183,17 +170,14 @@
         </div> <!--/item:ストップウォッチ-->
     </div> <!--/container-->
 
-    <!-- 共有レシピデータをスクリプトタグに埋め込む -->
     {% if shared_recipe_data %}
     <span id="shared_recipe_data">
     {{ shared_recipe_data|json_script:"shared_recipe_data" }}
     </span>
     {% endif %}
     
-    <!-- ログイン状態をスクリプトタグに埋め込む -->
     <span id="is-logged-in" data-logged-in="{{ user.is_authenticated|yesno:'true,false' }}"></span>
 
-    <!-- 共有レシピ追加確認ポップアップ -->
     <div id="shared-recipe-modal" class="modal modal-hidden">
         <div class="modal-content">
             <div class="modal-header">
@@ -204,7 +188,6 @@
             </div>
             <div class="modal-body">
                 <div id="shared-recipe-info">
-                    <!-- 共有レシピ情報がここに表示される -->
                 </div>
                 <div class="modal-actions">
                     <button id="add-to-preset-btn" class="btn btn-primary">追加</button>

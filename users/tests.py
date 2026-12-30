@@ -19,7 +19,6 @@ class SignUpTestCase(TestCase):
     @patch("django_recaptcha.fields.client.submit")
     def test_user_can_signup(self, mocked_submit):
         """正常にサインアップできるか"""
-        # reCAPTCHAのモックを設定
         mocked_submit.return_value = RecaptchaResponse(is_valid=True)
 
         response = self.client.post(self.signup_request_url, {
@@ -27,21 +26,18 @@ class SignUpTestCase(TestCase):
             'email': 'test@example.com',
             'password1': 'securepassword123',
             'password2': 'securepassword123',
-            'g-recaptcha-response': 'test'  # reCAPTCHAのレスポンスフィールド
+            'g-recaptcha-response': 'test'
         })
         self.assertEqual(response.status_code, 302)
 
-        # メール本文をプレーンテキストとして解析し、確認URLを抽出
         email_body = mail.outbox[0].body
         confirmation_url = next(line for line in email_body.split("\n") if "http" in line).strip()
         self.assertTrue(User.objects.filter(username='testuser').exists())
 
-        # リンクを開いただけでは有効化されない
         response = self.client.get(confirmation_url)
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.get(username='testuser').is_active)
 
-        # 違うパスワードでは有効化されない
         response = self.client.post(confirmation_url, {
             'password': 'wrongpassword123', 'g-recaptcha-response': 'test'})
         self.assertEqual(response.status_code, 200)
@@ -51,7 +47,6 @@ class SignUpTestCase(TestCase):
             'password': 'securepassword123', 'g-recaptcha-response': 'test'})
         self.assertEqual(response.status_code, 302)
 
-        # アカウントが有効化されることを確認
         user = User.objects.get(username='testuser')
         self.assertTrue(user.is_active)
 
@@ -92,7 +87,6 @@ class SignUpTestCase(TestCase):
         invalid_url = reverse('users:signup_confirm', kwargs={'uidb64': 'invalid', 'token': 'invalid', 'email': 'invalid'})
         response = self.client.get(invalid_url)
 
-        # サインアップリクエストページにリダイレクトされることを確認
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, reverse('users:signup_request'))
 
@@ -115,8 +109,8 @@ class LoginTestCase(BaseTestCase):
             'password': 'securepassword123',
             'g-recaptcha-response': 'test',
         })
-        self.assertTrue(response)   # ログインが成功すればTrueが入っている
-        self.assertEqual(response.status_code, 302)     # マイページにリダイレクト
+        self.assertTrue(response)
+        self.assertEqual(response.status_code, 302)
 
     @patch("django_recaptcha.fields.client.submit")
     def test_invalid_password_login(self, mocked_submit):
@@ -128,7 +122,7 @@ class LoginTestCase(BaseTestCase):
             'password': 'wrongpassword',
             'g-recaptcha-response': 'test',
         })
-        self.assertEqual(response.status_code, 200)  # フォームを再表示
+        self.assertEqual(response.status_code, 200)
         self.assertContains(response, "メールアドレスまたはパスワードが正しくありません")
 
     @patch("django_recaptcha.fields.client.submit")
@@ -165,7 +159,7 @@ class LoginTestCase(BaseTestCase):
             email='inactive@example.com',
             password='securepassword123',
         )
-        inactive_user.is_active = False     # 無効化
+        inactive_user.is_active = False
         self.user.save()
 
         response = self.client.post(self.login_url, {
@@ -186,7 +180,7 @@ class LoginTestCase(BaseTestCase):
             'password': 'securepassword123',
             'g-recaptcha-response': 'test',
         })
-        self.assertEqual(len(mail.outbox), 1)  # メールが送信されていることを確認
+        self.assertEqual(len(mail.outbox), 1)
 
 
 class LogoutTestCase(BaseTestCase):
@@ -201,15 +195,14 @@ class LogoutTestCase(BaseTestCase):
     def test_user_can_logout(self):
         """ログアウトが正常に行われることをテスト"""
         response = self.client.post(self.logout_url)
-        self.assertRedirects(response, self.login_url)  # ログアウト後はログイン画面へリダイレクト
+        self.assertRedirects(response, self.login_url)
 
-        # セッションがクリアされていることを確認
         self.assertNotIn('_auth_user_id', self.client.session)
 
     def test_access_protected_page_after_logout(self):
         """ログアウト後に保護されたページへアクセスできないことをテスト"""
-        self.client.post(self.logout_url)  # まずログアウト
-        response = self.client.get(reverse('mypage'))  # マイページなど保護ページにアクセス
+        self.client.post(self.logout_url)
+        response = self.client.get(reverse('mypage'))
         self.assertRedirects(response, f"{reverse('users:login')}?next={reverse('mypage')}")
 
 
@@ -222,23 +215,21 @@ class EmailChangeTestCase(BaseTestCase):
 
     def test_user_can_email_change(self):
         """正常にメールアドレス変更ができるかテスト"""
-        # メール送信
         new_email = 'new@example.com'
         self.client.post(self.email_change_url, {'email': new_email, 'password': 'securepassword123'})
         self.assertEqual(len(mail.outbox), 2)
         self.assertIn('メールアドレス変更の確認', mail.outbox[0].subject)
-        self.assertEqual(mail.outbox[1].to, ['test@example.com'])  # 現在のアドレスへの通知
+        self.assertEqual(mail.outbox[1].to, ['test@example.com'])
 
-        # メール本文をプレーンテキストとして解析し、確認URLを抽出
         email_body = mail.outbox[0].body
         confirmation_url = next(line for line in email_body.split("\n") if "http" in line).strip()
         response = self.client.get(confirmation_url)
 
-        self.assertEqual(response.status_code, 302)  # 成功時のリダイレクト確認
+        self.assertEqual(response.status_code, 302)
         self.user.refresh_from_db()
-        self.assertEqual(self.user.email, new_email)  # メールアドレスが変更されたか
+        self.assertEqual(self.user.email, new_email)
         self.assertEqual(mail.outbox[-1].subject, 'メールアドレスが変更されました')
-        self.assertEqual(mail.outbox[-1].to, ['test@example.com'])  # 古いアドレスに届く
+        self.assertEqual(mail.outbox[-1].to, ['test@example.com'])
 
     def test_user_cannot_change_to_existing_email(self):
         """すでに登録されているメールアドレスには変更できないか"""
@@ -257,7 +248,6 @@ class EmailChangeTestCase(BaseTestCase):
         invalid_url = reverse('users:email_change_confirm', kwargs={'uidb64': 'invalid', 'token': 'invalid', 'email': 'invalid'})
         response = self.client.get(invalid_url)
 
-        # 無効なリンクの場合はマイページにリダイレクトされることを確認
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, reverse('mypage'))
 
@@ -354,9 +344,8 @@ class PasswordChangeTestCase(BaseTestCase):
             "new_password1": "newpassword123",
             "new_password2": "newpassword123",
         })
-        self.assertEqual(response.status_code, 200)  # JSONレスポンス
+        self.assertEqual(response.status_code, 200)
 
-        # レスポンス内容を確認
         response_data = json.loads(response.content.decode('utf-8'))
         self.assertTrue(response_data['success'])
         self.assertIn('パスワードを変更しました', response_data['message'])
@@ -364,8 +353,8 @@ class PasswordChangeTestCase(BaseTestCase):
         self.assertEqual(response_data['redirect_url'], '/users/login/')
 
         self.user.refresh_from_db()
-        self.assertTrue(self.user.check_password("newpassword123"))  # パスワード変更が適用されているか
-        self.assertNotIn('_auth_user_id', self.client.session)  # ログアウトされていることを確認
+        self.assertTrue(self.user.check_password("newpassword123"))
+        self.assertNotIn('_auth_user_id', self.client.session)
 
     def test_password_change_fails_with_wrong_old_password(self):
         """現在のパスワードが間違っていた場合は変更できないことをテスト"""
@@ -374,10 +363,10 @@ class PasswordChangeTestCase(BaseTestCase):
             "new_password1": "newpassword123",
             "new_password2": "newpassword123",
         })
-        self.assertEqual(response.status_code, 400)  # エラーレスポンス
-        self.assertIn('_auth_user_id', self.client.session)  # ログイン状態が維持されていることを確認
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('_auth_user_id', self.client.session)
         self.user.refresh_from_db()
-        self.assertTrue(self.user.check_password("oldpassword123"))  # パスワードが変更されていないか確認
+        self.assertTrue(self.user.check_password("oldpassword123"))
 
     def test_password_change_rejects_common_password(self):
         """よくあるパスワードには変更できない"""
@@ -394,38 +383,30 @@ class PasswordChangeTestCase(BaseTestCase):
 
     def test_login_with_new_password_after_change(self):
         """変更後、新しいパスワードでログインできるか"""
-        # まずパスワード変更
         self.client.post(self.password_change_url, {
             "old_password": "oldpassword123",
             "new_password1": "newpassword123",
             "new_password2": "newpassword123",
         })
 
-        # ログアウトされていることを確認
         self.assertNotIn('_auth_user_id', self.client.session)
 
-        # 新しいパスワードでログイン
         login_success = self.client.login(username="test@example.com", password="newpassword123")
-        self.assertTrue(login_success)  # 新しいパスワードでログインできるか確認
+        self.assertTrue(login_success)
 
     def test_change_user_password_model_method(self):
         """Model層のchange_user_passwordメソッドの単体テスト"""
-        # パスワード変更前の確認
         self.assertTrue(self.user.check_password("oldpassword123"))
 
-        # リクエスト付きでテスト（ログアウト処理も含む）
         factory = RequestFactory()
         request = factory.post('/test/')
 
-        # セッションミドルウェアを適用してセッションを有効化
         middleware = SessionMiddleware(lambda req: None)
         middleware.process_request(request)
         request.session.save()
 
-        # ユーザーをリクエストに設定（ログイン状態をシミュレート）
         request.user = self.user
 
-        # リクエスト付きでパスワード変更（ログアウト処理も含む）
         User.objects.change_user_password(self.user, "anotherpassword123", request)
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("anotherpassword123"))
@@ -452,11 +433,10 @@ class PasswordResetTestCase(BaseTestCase):
         })
         self.assertRedirects(response, reverse('users:password_reset_done'), fetch_redirect_response=False)
 
-        # メール本文をプレーンテキストとして解析し、確認URLを抽出
         email_body = mail.outbox[0].body
         confirmation_url = next(line for line in email_body.split("\n") if "http" in line).strip()
         response = self.client.get(confirmation_url)
-        password_enter_url = response.url   # リダイレクト先であるパスワード入力ページのURLを取得
+        password_enter_url = response.url
 
         response = self.client.post(password_enter_url, {
             "new_password1": "newpassword123",
@@ -464,7 +444,7 @@ class PasswordResetTestCase(BaseTestCase):
         })
         self.assertRedirects(response, reverse('users:password_reset_complete'), fetch_redirect_response=False)
         self.user.refresh_from_db()
-        self.assertTrue(self.user.check_password("newpassword123"))  # パスワードが変更されているか確認
+        self.assertTrue(self.user.check_password("newpassword123"))
 
     def test_invalid_email_login(self):
         """存在しないメールアドレスでリクエストしても、メールが送信されないことを確認"""
@@ -472,8 +452,8 @@ class PasswordResetTestCase(BaseTestCase):
             'email': 'nonexistent@example.com',
             'g-recaptcha-response': 'PASSED',
         })
-        self.assertRedirects(response, reverse('users:password_reset_done'), fetch_redirect_response=False)  # 成功時と同じリダイレクトが起こる
-        self.assertEqual(len(mail.outbox), 0)  # メールが送信されていないことを確認
+        self.assertRedirects(response, reverse('users:password_reset_done'), fetch_redirect_response=False)
+        self.assertEqual(len(mail.outbox), 0)
 
     def test_password_reset_without_captcha_sends_no_mail(self):
         """reCAPTCHAに応答していないリクエストではメールを送らない"""
@@ -522,7 +502,6 @@ class UserModelTestCase(BaseTestCase):
         """ユーザーが正常に作成されることをテスト"""
         self.assertEqual(self.user.username, 'testuser')
         self.assertEqual(self.user.email, 'test@example.com')
-        # setUpでis_activeをTrueに設定しているため、Trueであることを確認
         self.assertTrue(self.user.is_active)
         self.assertFalse(self.user.is_staff)
 
@@ -604,7 +583,6 @@ class UserFormTestCase(BaseTestCase):
 
         form = SignUpForm(data=form_data)
         # reCAPTCHAのテスト環境では有効性チェックが失敗する場合がある
-        # フォームの基本構造が正しいことを確認
         self.assertIn('username', form.fields)
         self.assertIn('email', form.fields)
         self.assertIn('password1', form.fields)
@@ -616,7 +594,7 @@ class UserFormTestCase(BaseTestCase):
 
         form_data = {
             'username': 'newuser',
-            'email': 'test@example.com',  # 既存のメールアドレス
+            'email': 'test@example.com',
             'password1': 'newpassword123',
             'password2': 'newpassword123',
             'captcha': 'test'
@@ -643,7 +621,7 @@ class UserFormTestCase(BaseTestCase):
             'username': 'newuser',
             'email': 'new@example.com',
             'password1': 'newpassword123',
-            'password2': 'differentpassword123',  # 異なるパスワード
+            'password2': 'differentpassword123',
             'captcha': 'test'
         }
 
@@ -667,7 +645,7 @@ class UserFormTestCase(BaseTestCase):
         from .forms import EmailChangeForm
 
         form_data = {
-            'email': 'test@example.com'  # 既存のメールアドレス
+            'email': 'test@example.com'
         }
 
         form = EmailChangeForm(self.user, data={**form_data, 'password': 'securepassword123'})
@@ -712,7 +690,6 @@ class UserViewsIntegrationTestCase(BaseTestCase):
             'g-recaptcha-response': 'test',
         })
 
-        # ログイン成功後はマイページにリダイレクトされる（login_success=trueパラメータ付き）
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, reverse('mypage') + '?login_success=true')
 
@@ -722,7 +699,6 @@ class UserViewsIntegrationTestCase(BaseTestCase):
 
         response = self.client.post(reverse('users:logout'))
 
-        # ログアウト後はログインページにリダイレクトされる
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, reverse('users:login'))
 
@@ -739,7 +715,6 @@ class UserViewsIntegrationTestCase(BaseTestCase):
                 'g-recaptcha-response': 'test'
             })
 
-            # サインアップ成功後は確認メール送信完了ページにリダイレクトされる
             self.assertEqual(response.status_code, 302)
 
     @override_settings(RECAPTCHA_TESTING=True)
@@ -753,7 +728,6 @@ class UserViewsIntegrationTestCase(BaseTestCase):
             'g-recaptcha-response': 'PASSED',
         })
 
-        # パスワードリセット成功後は完了ページにリダイレクトされる
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, reverse('users:password_reset_done'))
 
@@ -765,7 +739,6 @@ class UserViewsIntegrationTestCase(BaseTestCase):
             'email': 'newemail@example.com', 'password': 'securepassword123'
         })
 
-        # メール変更成功後はマイページにリダイレクトされる
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, reverse('mypage'))
 
@@ -775,7 +748,6 @@ class UserViewsIntegrationTestCase(BaseTestCase):
 
         response = self.client.post(reverse('users:account_delete'))
 
-        # アカウント削除後はインデックスページにリダイレクトされる
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, reverse('home'))
 
@@ -804,7 +776,6 @@ class UserSecurityTestCase(BaseTestCase):
 
         response = self.client.get(reverse('users:password_change'))
         # パスワード変更はAPIエンドポイントのため、CSRFトークンが直接表示されない場合がある
-        # レスポンスが正常に返されることを確認
         self.assertIn(response.status_code, [200, 400])
 
     def test_csrf_protection_on_email_change(self):
@@ -813,16 +784,14 @@ class UserSecurityTestCase(BaseTestCase):
 
         response = self.client.get(reverse('users:email_change_request'))
         # メール変更はAPIエンドポイントのため、CSRFトークンが直接表示されない場合がある
-        # レスポンスが正常に返されることを確認
         self.assertIn(response.status_code, [200, 302])
 
     def test_password_validation(self):
         """パスワードバリデーションが正しく動作することをテスト"""
-        # 短すぎるパスワード
         response = self.client.post(reverse('users:signup_request'), {
             'username': 'testuser2',
             'email': 'test2@example.com',
-            'password1': '123',  # 短すぎる
+            'password1': '123',
             'password2': '123',
             'g-recaptcha-response': 'test'
         })
@@ -832,10 +801,9 @@ class UserSecurityTestCase(BaseTestCase):
 
     def test_email_validation(self):
         """メールアドレスバリデーションが正しく動作することをテスト"""
-        # 無効なメールアドレス
         response = self.client.post(reverse('users:signup_request'), {
             'username': 'testuser3',
-            'email': 'invalid-email',  # 無効なメールアドレス
+            'email': 'invalid-email',
             'password1': 'validpassword123',
             'password2': 'validpassword123',
             'g-recaptcha-response': 'test'
@@ -846,9 +814,8 @@ class UserSecurityTestCase(BaseTestCase):
 
     def test_username_validation(self):
         """ユーザー名バリデーションが正しく動作することをテスト"""
-        # 空のユーザー名
         response = self.client.post(reverse('users:signup_request'), {
-            'username': '',  # 空のユーザー名
+            'username': '',
             'email': 'test4@example.com',
             'password1': 'validpassword123',
             'password2': 'validpassword123',
@@ -878,32 +845,26 @@ class UserSessionTestCase(BaseTestCase):
             'g-recaptcha-response': 'test',
         })
 
-        # セッションにユーザーIDが保存されていることを確認
         self.assertIn('_auth_user_id', self.client.session)
 
     def test_session_clearing_on_logout(self):
         """ログアウト時にセッションがクリアされることをテスト"""
         self.client.login(username='test@example.com', password='securepassword123')
 
-        # ログイン後はセッションにユーザーIDが存在
         self.assertIn('_auth_user_id', self.client.session)
 
         self.client.post(reverse('users:logout'))
 
-        # ログアウト後はセッションからユーザーIDが削除
         self.assertNotIn('_auth_user_id', self.client.session)
 
     def test_session_persistence_across_requests(self):
         """セッションがリクエスト間で維持されることをテスト"""
         self.client.login(username='test@example.com', password='securepassword123')
 
-        # 複数のリクエストを送信
         response1 = self.client.get(reverse('mypage'))
         # indexページはDefaultPresetユーザーが必要なため、別のページを使用
         response2 = self.client.get(reverse('articles:how-to-use'))
 
-        # 両方のリクエストでログイン状態が維持されていることを確認
         self.assertEqual(response1.status_code, 200)
         self.assertEqual(response2.status_code, 200)
-        # セッションにユーザーIDが存在することを確認
         self.assertIn('_auth_user_id', self.client.session)

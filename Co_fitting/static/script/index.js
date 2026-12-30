@@ -58,7 +58,6 @@ $(document).ready(function() {
     // プリセットレシピ関連
     // ========================================
 
-    // プリセットレシピデータをキャッシュ
     let presetRecipesCache = null;
 
     async function loadPresetRecipes() {
@@ -123,13 +122,11 @@ $(document).ready(function() {
     function normalizePresetInputs() {
         if (!iceGFromDbElement) return;
 
-        // 豆量を整数値表示
         const beanValue = $('#bean-input').val();
         if (beanValue) {
             $('#bean-input').val(Math.round(parseFloat(beanValue)));
         }
 
-        // 湯量を整数値表示
         $('.pour-ml').each(function() {
             const waterValue = $(this).val();
             if (waterValue) {
@@ -137,7 +134,6 @@ $(document).ready(function() {
             }
         });
 
-        // 秒数を2桁表示
         $('.seconds').each(function() {
             const currentValue = $(this).val();
             if (currentValue && currentValue.length === 1) {
@@ -145,7 +141,6 @@ $(document).ready(function() {
             }
         });
 
-        // アイスコーヒーの総量を表示
         if (typeof updateTotalOutput === 'function') {
             updateTotalOutput();
         }
@@ -189,7 +184,6 @@ $(document).ready(function() {
         const totalOutput = OriginSumWater + ice_g;
         $('.origin-total-output').html(totalOutput);
 
-        // 変換後レシピの出来上がり量も更新
         const convertedWaterTotal_ml = Number($('.water-output').html());
         const convertedIce_g = Number($('.ice-output').html());
         if (isIceMode) {
@@ -199,7 +193,6 @@ $(document).ready(function() {
         }
     }
 
-    // 元レシピの比率計算とターゲット比率の自動転記を行う関数
     function updateOriginRatio() {
         updateTotalOutput();
         const PourTimes = $('#pour-times-input').val();
@@ -240,7 +233,6 @@ $(document).ready(function() {
             $('html, header, footer').removeClass('ice-mode');  // アイスモード時のスタイル変更用
         }
 
-        // アイスモード切り替え時に総量を更新
         updateTotalOutput();
     }
 
@@ -248,7 +240,6 @@ $(document).ready(function() {
     // レシピ変換関連
     // ========================================
 
-    // 変換に必要なパラメータを収集する関数
     function collectConversionParameters() {
         let pourTimes = $('#pour-times-input').val();
         let originWaterTotal_ml = $(`.pour-step${pourTimes}`).children('.pour-ml').val();
@@ -292,7 +283,6 @@ $(document).ready(function() {
             input_pour_mls.push($(`.pour-step${i}`).children('.pour-ml').val());
             totalWater_mls.push(Math.trunc(input_pour_mls[i] * convertRate));
 
-            // 各投での注湯量を計算(総湯量 - ひとつ前の総湯量)
             convertedPour_mls.push(Math.trunc(totalWater_mls[i] - totalWater_mls[i-1]));
         }
 
@@ -348,7 +338,6 @@ $(document).ready(function() {
         });
     }
 
-    // レシピ名入力モーダル表示
     function showRecipeNameModal() {
         ModalWindow.showRecipeNameInput((recipeName) => {
             shareRecipe(recipeName);
@@ -358,7 +347,6 @@ $(document).ready(function() {
     function shareRecipe(recipeName) {
         $('#share-recipe-btn').prop('disabled', true);
 
-        // 変換後レシピのデータを収集
         const recipeData = {
             name: recipeName,
             bean_g: parseFloat($('.bean-output').text()),
@@ -369,7 +357,6 @@ $(document).ready(function() {
             steps: []
         };
 
-        // 変換後レシピ欄（.recipe-outputテーブル）からステップ情報を取得
         const rows = $('.recipe-output tr').not(':first'); // 1行目はヘッダーなので除外
         rows.each(function(index) {
             const cols = $(this).find('td');
@@ -386,7 +373,6 @@ $(document).ready(function() {
             });
         });
 
-        // バックエンドAPIに送信
         $.ajax({
             url: '/recipes/api/shared-recipes/create/',
             method: 'POST',
@@ -396,7 +382,6 @@ $(document).ready(function() {
             },
             data: JSON.stringify(recipeData),
             success: function(response) {
-                // GA4カスタムイベント: share_recipe
                 if (typeof gtag === 'function') {
                     gtag('event', 'share_recipe', {
                         'recipe_name': recipeData.name
@@ -425,7 +410,6 @@ $(document).ready(function() {
         });
     }
 
-    // Web Share APIを使用してSNS投稿
     async function shareToSocialMedia(shareUrl, recipeData) {
         const shareData = {
             title: 'Co-fitting レシピ',
@@ -443,12 +427,10 @@ $(document).ready(function() {
                 }
             }
         } else {
-            // Web Share API非対応ブラウザ
             fallbackToClipboard(shareUrl);
         }
     }
 
-    // フォールバック: クリップボードにコピー
     function fallbackToClipboard(shareUrl) {
         navigator.clipboard.writeText(shareUrl).then(function() {
             ModalWindow.showSuccess(`共有URLがクリップボードにコピーされました！<br><br>${shareUrl}`);
@@ -461,7 +443,6 @@ $(document).ready(function() {
     // 共有レシピ受信関連
     // ========================================
 
-    // 共有レシピモーダル表示
     function showSharedRecipeModal(recipeData) {
         const content = `
             <div class="shared-recipe-details">
@@ -482,7 +463,6 @@ $(document).ready(function() {
         modal.find('.shared-recipe-details h3').text(recipeData.name);
     }
 
-    // プリセット追加処理
     function addSharedRecipeToPreset(token) {
         $('#add-to-preset-btn').prop('disabled', true).text('追加中...');
 
@@ -511,7 +491,6 @@ $(document).ready(function() {
                     } else {
                         errorMessage = 'ログインが必要です。マイプリセットに追加するにはログインしてください。';
                     }
-                    // ログインボタンを表示
                     $('#error-actions').show();
                 } else if (xhr.status === 400) {
                     const data = xhr.responseJSON;
@@ -532,7 +511,6 @@ $(document).ready(function() {
         });
     }
 
-    // 埋め込み共有レシピがあればモーダルを表示
     function showSharedRecipeIfExist() {
         let sharedRecipeData = null;
         const sharedRecipeScript = document.getElementById('shared_recipe_data');
@@ -548,7 +526,6 @@ $(document).ready(function() {
             if (sharedRecipeData.error) {
                 ModalWindow.showError(sharedRecipeData.message);
             } else {
-                // GA4カスタムイベント: shared_recipe_view
                 if (typeof gtag === 'function') {
                     gtag('event', 'shared_recipe_view', {
                         'access_token': sharedRecipeData.access_token,
@@ -566,12 +543,10 @@ $(document).ready(function() {
     // ========================================
 
     // --- アイスモード関連 ---
-    // アイスモードの切り替え(チェックボックスのON/OFFで表示を切り替える)
     $('#ice-check, #is_ice').on('change', function(){
         apply_ice_mode(this.checked, /*ice_gFromDB=*/null)
     });
 
-    // ページロード時にアイスモードをチェック
     if ($('#is_ice').prop('checked')) {
         apply_ice_mode(true, ice_gFromDB)
     }
@@ -587,7 +562,6 @@ $(document).ready(function() {
     });
 
     // --- フォーム関連 ---
-    // レシピ入力欄の伸縮
     $('#pour-times-input').on('change', function(){
         const InputPourTimes = $('#pour-times-input').val();
         const CurrentPourTimes = $('.origin-process').children().length;
@@ -617,14 +591,12 @@ $(document).ready(function() {
         }
     });
 
-    // 変換目標入力欄のクリア
     $('.clear-button').on('click', function(e){
         e.preventDefault(); // ページ遷移を防ぐ
         $('#bean-target, #water-target, #ratio-target').val('');
     });
 
     // --- レシピ変換関連 ---
-    // レシピの変換･変換後レシピの出力
     $('.convert-button').on('click', function(e){
         e.preventDefault(); // ページ遷移を防ぐ
 
@@ -640,22 +612,18 @@ $(document).ready(function() {
             });
         }
 
-        // 変換後の豆量と総湯量を転記(小数点第一位まで表示)
         $('.bean-output').text(Math.trunc(targetBean_g*10)/10);
         $('.water-output').text(Math.trunc((originWaterTotal_ml*convertRate)*10)/10);
-        // 氷量が入力されている(アイスモードの)場合、変換後の氷量を算出・出力
         let isIceMode = $('html').hasClass('ice-mode');
         if(isIceMode){
             let convertedIce_g = Math.trunc(ice_g*convertRate);
             $('.ice-output').text(convertedIce_g);
         }
 
-        // 変換後のレシピを算出・出力
         const isShowPercentage = $('#percentage-check').prop('checked');
         const ConvertedRecipe = recipeConverter(pourTimes, convertRate, isShowPercentage);
         $('.recipe-output').html(ConvertedRecipe);
 
-        // 変換後レシピのメモも表示（元レシピのメモと同じ内容）
         const originMemo = $('#origin-memo-text').text();
         if (originMemo && originMemo.trim() !== '') {
             $('#converted-memo-text').text(originMemo);
@@ -668,7 +636,6 @@ $(document).ready(function() {
     });
 
     // --- 共有関連 ---
-    // 共有ボタンの機能
     $('#share-recipe-btn').on('click', function() {
         const isLoggedIn = document.getElementById('is-logged-in')?.dataset?.loggedIn === 'true';
         if (!isLoggedIn) {
@@ -676,14 +643,12 @@ $(document).ready(function() {
             return;
         }
 
-        // 変換後レシピが存在するかチェック
         const hasConvertedRecipe = $('.bean-output').text().trim() !== '';
         if (!hasConvertedRecipe) {
             ModalWindow.showError('変換後レシピがありません。先にレシピを変換してください。');
             return;
         }
 
-        // レシピ名入力モーダルを表示
         showRecipeNameModal();
     });
 
@@ -703,30 +668,25 @@ $(document).ready(function() {
     $('#close-shared-modal, #close-success-modal, #close-error-modal, #close-success-btn, #close-error-btn').on('click', function() {
         const modalId = $(this).closest('.modal').attr('id');
         ModalWindow.hide(modalId);
-        // エラーモーダルを閉じる際にボタンを非表示にする
         if ($(this).attr('id') === 'close-error-modal' || $(this).attr('id') === 'close-error-btn') {
             $('#error-actions').hide();
             $('#login-redirect-btn').hide();
         }
     });
 
-    // ログインボタンのクリックイベント
     $('#login-redirect-btn').on('click', function() {
         window.location.href = '/users/login/';
     });
 
-    // トグル機能
     $('.accordion-item').hide();
     $('.accordion-head').on('click', function() {
         $(this).children('.accordion-toggle').toggleClass('rotate-90');
         $(this).next().children('.accordion-item').slideToggle(300);
     });
 
-    // メモ欄を初期状態で非表示にする
     $('.memo-section').hide();
 
     // --- プリセット保存関連 ---
-    // プリセット作成・編集フォームの送信時にGA4イベントを送信
     $('#preset-create-form, #preset-edit-form').on('submit', function() {
         if (typeof gtag === 'function') {
             const presetName = $('#preset-name-input').val();
@@ -737,7 +697,6 @@ $(document).ready(function() {
         }
     });
 
-    // 新規プリセット作成時のみadd_new_presetイベントを送信
     $('#preset-create-form').on('submit', function() {
         if (typeof gtag === 'function') {
             const presetName = $('#preset-name-input').val();

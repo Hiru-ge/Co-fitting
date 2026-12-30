@@ -14,7 +14,6 @@ $(document).ready(function() {
     // プリセット共有関連
     // ========================================
 
-    // プリセット共有機能
     function sharePresetRecipe(recipeId, recipeName) {
         $.ajax({
             url: `/recipes/api/preset-share/${recipeId}/`,
@@ -23,7 +22,6 @@ $(document).ready(function() {
                 'X-CSRFToken': getCSRFToken()
             },
             success: function(response) {
-                // GA4カスタムイベント: share_recipe
                 if (typeof gtag === 'function') {
                     gtag('event', 'share_recipe', {
                         'recipe_name': recipeName
@@ -50,7 +48,6 @@ $(document).ready(function() {
         });
     }
 
-    // Web Share APIを使用してSNS投稿
     async function shareToSocialMedia(shareUrl, recipeData) {
         const shareData = {
             title: 'Co-fitting レシピ',
@@ -69,12 +66,10 @@ $(document).ready(function() {
                 }
             }
         } else {
-            // Web Share APIが利用できない場合はクリップボードにコピー
             copyToClipboard(shareUrl);
         }
     }
 
-    // クリップボードにコピー
     function copyToClipboard(text) {
         navigator.clipboard.writeText(text).then(function() {
             ModalWindow.showSuccess('共有URLをクリップボードにコピーしました。');
@@ -87,7 +82,6 @@ $(document).ready(function() {
     // 共有レシピ管理関連
     // ========================================
 
-    // 共有レシピ一覧の読み込み
     function loadSharedRecipes() {
         $.ajax({
             url: '/recipes/api/shared-recipes/',
@@ -101,7 +95,6 @@ $(document).ready(function() {
         });
     }
 
-    // 共有レシピ一覧の表示
     function displaySharedRecipes(sharedRecipes) {
         const container = $('#shared-recipes-list');
         container.empty();
@@ -137,7 +130,6 @@ $(document).ready(function() {
     // 削除機能関連
     // ========================================
 
-    // 削除確認モーダル表示
     function showDeleteConfirmModal(type, id, name) {
         const message = `「${name}」を削除しますか？この操作は取り消せません。`;
         $('#delete-confirm-message').text(message);
@@ -154,7 +146,6 @@ $(document).ready(function() {
         ModalWindow.show('delete-confirm-modal');
     }
 
-    // プリセット削除
     function deletePreset(recipeId) {
         $.ajax({
             url: `/recipes/preset_delete/${recipeId}/`,
@@ -164,7 +155,6 @@ $(document).ready(function() {
             },
             success: function(response) {
                 ModalWindow.showSuccess('プリセットを削除しました。');
-                // ページをリロードして一覧を更新
                 setTimeout(() => {
                     window.location.reload();
                 }, MYPAGE_CONFIG.REDIRECT_DELAY_MS);
@@ -175,7 +165,6 @@ $(document).ready(function() {
         });
     }
 
-    // 共有レシピ削除
     function deleteSharedRecipe(token) {
         $.ajax({
             url: `/recipes/api/shared-recipes/${token}/delete/`,
@@ -217,7 +206,6 @@ $(document).ready(function() {
     });
 
     // --- フォーム送信関連 ---
-    // メールアドレス変更フォーム送信
     $('#email-change-form').on('submit', function(e) {
         e.preventDefault();
 
@@ -245,7 +233,6 @@ $(document).ready(function() {
         });
     });
 
-    // パスワード変更フォーム送信
     $('#password-change-form').on('submit', function(e) {
         e.preventDefault();
 
@@ -273,7 +260,6 @@ $(document).ready(function() {
                 ModalWindow.showSuccess(response.message);
                 $('#password-change-form')[0].reset();
 
-                // リダイレクトURLが指定されている場合はリダイレクト
                 if (response.redirect_url) {
                     setTimeout(function() {
                         window.location.href = response.redirect_url;
@@ -287,7 +273,6 @@ $(document).ready(function() {
                     if (typeof error === 'string') {
                         errorMessage = error;
                     } else if (typeof error === 'object') {
-                        // エラーオブジェクトから最初のエラーメッセージを取得
                         const errorMessages = [];
                         for (const field in error) {
                             if (error[field]) {
@@ -305,7 +290,6 @@ $(document).ready(function() {
     });
 
     // --- ボタンクリック関連 ---
-    // 退会確認
     $('#confirm-account-delete').on('click', function() {
         $.ajax({
             url: '/users/account_delete/',
@@ -314,7 +298,6 @@ $(document).ready(function() {
                 csrfmiddlewaretoken: getCSRFToken()
             },
             success: function(response) {
-                // 退会成功時はログアウトしてトップページへリダイレクト
                 window.location.href = '/';
             },
             error: function(xhr) {
@@ -323,14 +306,12 @@ $(document).ready(function() {
         });
     });
 
-    // プリセット共有ボタンのイベント（マイプリセットセクション）
     $(document).on('click', '.item:not(.shared-recipe-item) .share-button', function() {
         const recipeId = $(this).data('recipe-id');
         const recipeName = $(this).data('recipe-name');
         sharePresetRecipe(recipeId, recipeName);
     });
 
-    // 共有レシピ一覧の共有ボタン（URLコピー）
     $(document).on('click', '.shared-recipe-item .share-button', function() {
         const url = window.location.origin + $(this).data('url');
         navigator.clipboard.writeText(url).then(function() {
@@ -340,26 +321,22 @@ $(document).ready(function() {
         });
     });
 
-    // 共有レシピ編集ボタン
     $(document).on('click', '.edit-share-name-btn', function() {
         const token = $(this).data('token');
         window.location.href = `/recipes/shared-recipe-edit/${token}/`;
     });
 
-    // プリセット編集ボタン
     $(document).on('click', '.edit-preset-btn', function() {
         const recipeId = $(this).data('recipe-id');
         window.location.href = `/recipes/preset_edit/${recipeId}/`;
     });
 
-    // プリセット削除ボタン
     $(document).on('click', '.delete-preset-btn', function() {
         const recipeId = $(this).data('recipe-id');
         const recipeName = $(this).data('recipe-name');
         showDeleteConfirmModal('preset', recipeId, recipeName);
     });
 
-    // 共有レシピ削除ボタン
     $(document).on('click', '.delete-shared-recipe-btn', function() {
         const token = $(this).data('token');
         const recipeName = $(this).closest('.shared-recipe-item').find('.recipe-name').text();
@@ -370,7 +347,6 @@ $(document).ready(function() {
     // 初期化処理
     // ========================================
 
-    // URLパラメータからモーダル表示・GA4イベント発火を判定
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('password_reset_sent') === 'true') {
         ModalWindow.show('password-reset-sent-modal');
@@ -379,19 +355,16 @@ $(document).ready(function() {
         ModalWindow.show('password-reset-success-modal');
         window.history.replaceState({}, document.title, window.location.pathname);
     } else if (urlParams.get('login_success') === 'true') {
-        // GA4カスタムイベント: login
         if (typeof gtag === 'function') {
             gtag('event', 'login');
         }
         window.history.replaceState({}, document.title, window.location.pathname);
     } else if (urlParams.get('signup_success') === 'true') {
-        // GA4カスタムイベント: sign_up
         if (typeof gtag === 'function') {
             gtag('event', 'sign_up');
         }
         window.history.replaceState({}, document.title, window.location.pathname);
     }
 
-    // 共有レシピ一覧を読み込み
     loadSharedRecipes();
 });

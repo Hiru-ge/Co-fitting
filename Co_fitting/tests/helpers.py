@@ -75,7 +75,6 @@ def create_test_recipe(user, name='テストレシピ', is_ice=False, len_steps=
         memo=memo
     )
 
-    # ステップを作成
     for i in range(len_steps):
         PresetRecipeStep.objects.create(
             recipe=recipe,
@@ -106,7 +105,6 @@ def create_test_shared_recipe(user, name='テスト共有レシピ', is_ice=Fals
     """
     from recipes.models import SharedRecipe, SharedRecipeStep
 
-    # ユニークなアクセストークンを生成
     unique_id = str(uuid.uuid4()).replace('-', '')[:8]
     access_token = f'test_token_{unique_id}_12345678901234567890123456789012'[:32]
 
@@ -121,7 +119,6 @@ def create_test_shared_recipe(user, name='テスト共有レシピ', is_ice=Fals
         access_token=access_token
     )
 
-    # ステップを作成
     for i in range(len_steps):
         SharedRecipeStep.objects.create(
             recipe=shared_recipe,
@@ -152,7 +149,7 @@ def login_test_user(test_case, user=None, username='test@example.com', password=
         # ユーザーが指定された場合、パスワードが明示的に指定されていない場合は
         # デフォルトパスワードを使用（create_test_userのデフォルトパスワード）
         if password == 'securepassword123':
-            password = 'securepassword123'  # create_test_userのデフォルトパスワード
+            password = 'securepassword123'
 
     login_success = test_case.client.login(username=username, password=password)
     test_case.assertTrue(login_success, f"ログインに失敗しました: {username} (パスワード: {password})")
@@ -275,7 +272,6 @@ def create_form_data(name='テストレシピ', len_steps=2, bean_g=20.0, is_ice
         if ice_g:
             form_data["ice_g"] = ice_g
 
-    # ステップデータを追加
     for i in range(len_steps):
         form_data[f'step{i+1}_minute'] = i
         form_data[f'step{i+1}_second'] = 0

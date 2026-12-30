@@ -1,11 +1,8 @@
-/* 機能に関する部分 */
-/* コンテナ基本スタイル */
 .container {
     display: flex;
     flex-direction: column;
 }
 
-/* アイテム基本スタイル */
 .item {
     color: #fff;
     background-color: #474747;
@@ -15,7 +12,6 @@
     border-radius: 1rem;
 }
 
-/* モーダル関連のスタイル */
 .modal {
     display: flex;
     position: fixed;
@@ -144,9 +140,8 @@
     cursor: not-allowed;
 }
 
-/* ハンバーガーメニュー */
 body{
-  overflow-x: hidden;   /* 横スクロールの停止(横にはみ出た分は非表示) */
+  overflow-x: hidden;
 }
 
 .header-area,
@@ -173,7 +168,6 @@ body{
     transition: .5s;
 }
 
-/* ハンバーガーメニューの3本線の位置 */
 .hamburger span:first-of-type {
     top: 0;
 }
@@ -208,13 +202,12 @@ header a{
     text-decoration: none;
 }
 
-/* ハンバーガーメニュー起動時のアニメーション */
 .hamburger.active span:first-of-type{
   top: 50%;
   transform: rotate(45deg);
 }
 .hamburger.active span:nth-of-type(2){
-  opacity: 0;/* 透明にする */
+  opacity: 0;
 }
 .hamburger.active span:last-of-type{
   top: 50%;
@@ -223,9 +216,7 @@ header a{
 .slide-menu.active{
   transform: translateX(0); 
 }
-/* ハンバーガーメニューここまで */
 
-/*装飾･見栄えに関する部分*/
 html {
     background-color: #f5eede;
     font-family: 'Hiragino Kaku Gothic', '游ゴシック', sans-serif;
@@ -238,20 +229,20 @@ footer {
     text-align: center;
     padding: 0.5rem;
     width: 100%;
-    z-index: 1000;  /*ヘッダーを最前面に表示*/
+    z-index: 1000;
 }
 
-header {    /*上部に固定*/
+header {
     position: fixed;
     top: 0;
 } 
 
-footer {    /*下部に固定*/
+footer {
     position: fixed;
     bottom: 0;
 }
 
-.pageTop-button-div {   /*右下に固定*/
+.pageTop-button-div {
     position: fixed;
     bottom: 4rem;
     right: 1rem;
@@ -260,7 +251,7 @@ footer {    /*下部に固定*/
 h1 {
     padding: 0.5rem;
     font-size: 1.7rem;
-    letter-spacing: 0.05rem; /*文字間を少し広げる*/
+    letter-spacing: 0.05rem;
     text-align: center;
 }
 
@@ -269,14 +260,12 @@ h4 {
     padding: 0.25rem 0;
 }
 
-/* フォント指定 */
 header, footer, h1, h2, h3, h4, div.timer-div {
     font-family: "M PLUS Rounded 1c", sans-serif;
     font-weight: 700;
     font-style: normal;
 }
 
-/*ボタン部分*/
 button {
     display: inline;
     background-color: gray;
@@ -293,7 +282,6 @@ button {
 }
 
 .pageTop-button img {
-    /* ボタンの画像を親要素の中心に配置 */
     display: block;
     margin: 0 auto;
 }
@@ -304,7 +292,6 @@ footer button a {
     text-decoration: none;
 }
 
-/* PiPボタンと共有ボタン */
 .pip-button, .share-button {
     width: 5vh;
     height: 5vh;
@@ -360,7 +347,6 @@ footer button a {
     object-fit: contain;
 }
 
-/* フォーム関連のスタイル */
 .form-group {
     margin-bottom: 1rem;
 }
@@ -391,7 +377,6 @@ footer button a {
     background-color: rgba(255, 255, 255, 0.2);
 }
 
-/* ボタン親要素 */
 div.button-parent {
     display: flex;
     justify-content: center;

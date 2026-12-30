@@ -1,11 +1,8 @@
-/*機能に関する部分*/
-/*Flexbox*/
 .container--mypage {
     align-items: center;
     margin: 5rem 2rem;
 }
 
-/*装飾･見栄えに関する部分*/
 .item--centered {
     text-align: center;
     width: 20rem;
@@ -15,12 +12,10 @@ h3 {
     margin-top: 2rem;
 }
 
-/*ボタン部分*/
 div.button-parent {
     margin-top: 0.2rem;
 }
 
-/* レシピ情報表示 */
 .recipe-info {
     display: flex;
     flex-direction: column;
@@ -37,7 +32,6 @@ div.button-parent {
     color: #ccc;
 }
 
-/* 共有レシピ一覧 */
 .shared-recipe-item {
     margin-bottom: 1rem;
 }
@@ -52,7 +46,6 @@ div.button-parent .share-button {
     height: 2.75rem;
 }
 
-/* 入力フィールド */
 .wide-input {
     width: 100%;
     padding: 0.5rem;

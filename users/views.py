@@ -51,7 +51,6 @@ def signup_confirm(request, uidb64, token, email):
             User.objects.activate_user(user)
             login(request, user)
             messages.success(request, "ユーザー登録が完了しました。")
-            # GA4イベント用のパラメータを追加
             return redirect(reverse('mypage') + '?signup_success=true')
     else:
         form = SignUpConfirmForm(user)
@@ -62,7 +61,6 @@ def signup_confirm(request, uidb64, token, email):
 class CustomLoginView(LoginView):
     authentication_form = LoginForm
 
-    # エラーメッセージの出し方を少し変更
     # 「このメールアドレスは使用済みです」だと、攻撃者からメールが使用可能であることが一目で分かりやすいので避けたい
     def form_invalid(self, form):
         # reCAPTCHAエラーの場合は認証エラーメッセージを出さない
@@ -72,13 +70,12 @@ class CustomLoginView(LoginView):
 
     def form_valid(self, form):
         """認証成功時にIPアドレスも含めたログイン通知メールを送信"""
-        super().form_valid(form)  # 元クラスの既存form_validメソッドを実行
+        super().form_valid(form)
         user = self.request.user
 
         ip_address = User.objects.get_client_ip(self.request)
         User.objects.send_login_notification_async(user, ip_address)
 
-        # GA4イベント用のパラメータを追加してリダイレクト
         next_url = self.get_success_url()
         separator = '&' if '?' in next_url else '?'
         return redirect(f"{next_url}{separator}login_success=true")

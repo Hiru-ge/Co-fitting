@@ -22,19 +22,14 @@ class SitemapTests(TestCase):
         response = self.client.get('/sitemap.xml')
         content = response.content.decode('utf-8')
 
-        # トップページ
         self.assertIn('/', content)
-        # 使い方ページ
         self.assertIn('/articles/how-to-use/', content)
-        # プライバシーポリシー
         self.assertIn('/articles/privacy-policy/', content)
 
     def test_sitemap_does_not_contain_shared_recipes(self):
         """サイトマップに共有レシピのトークンが載らないこと"""
-        # テストユーザーを作成
         user = create_test_user()
 
-        # 共有レシピを作成
         shared_recipe = SharedRecipe.objects.create(
             name='Test Recipe',
             created_by=user,
@@ -55,7 +50,6 @@ class SitemapTests(TestCase):
         response = self.client.get('/sitemap.xml')
         content = response.content.decode('utf-8')
 
-        # 共有レシピのURLが含まれないこと
         self.assertNotIn('test_token_12345678', content)
 
 
