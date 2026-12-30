@@ -140,12 +140,6 @@ https://github.com/user-attachments/assets/dc7d0e06-7307-4c2b-be9f-87a110fdd1a5
   <img src="articles/static/images/how-to-description/extraction-graph.png" width="80%">
 </div>
 
-## ディレクトリ構成メモ（主要どころ）
-- テンプレート: `Co_fitting/templates/`（`index.html`, `mypage.html` など）
-- 共通静的ファイル: `Co_fitting/static/`（JS/CSS/共通画像）
-- 記事用画像: `articles/static/images/how-to-description/`, `articles/static/images/mypreset-description/`
-- テスト: `Co_fitting/tests/`（`helpers.py` と統合テストを含む）
-
 ※ 上図は[Kenken Coffeeさんの動画](https://youtu.be/lg7bafltXsk?si=rhBRmGLMRcgXcitu&t=848)に登場したものを参考に作成
 
 ### 本ツールにおける基本原理の応用
