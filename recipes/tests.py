@@ -9,6 +9,7 @@ from Co_fitting.tests.helpers import (
 from users.models import User
 from recipes.models import PresetRecipe, PresetRecipeStep, SharedRecipe, SharedRecipeStep
 from recipes.forms import RecipeForm
+from recipes.exceptions import RecipeError
 
 
 class RecipeCreateTestCase(BaseTestCase):
@@ -1407,7 +1408,7 @@ class RecipeManagerTestCase(TestCase):
         self.assertEqual(user1_recipes.first().name, 'ユーザー1のレシピ')
         self.assertEqual(default_recipes.first().name, 'デフォルトレシピ')
 
-    def test_check_preset_limit_or_error(self):
+    def test_ensure_can_add(self):
         """プリセット上限チェックのテスト"""
         for i in range(4):
             create_test_recipe(
@@ -1420,13 +1421,12 @@ class RecipeManagerTestCase(TestCase):
                 memo='上限テスト'
             )
 
-        error_response = PresetRecipe.check_preset_limit_or_error(self.user1)
-        self.assertIsNotNone(error_response)
-        self.assertEqual(error_response.status_code, 400)
+        with self.assertRaises(RecipeError) as context:
+            PresetRecipe.ensure_can_add(self.user1)
+        self.assertEqual(context.exception.status_code, 400)
 
         PresetRecipe.objects.filter(created_by=self.user1).last().delete()
-        error_response = PresetRecipe.check_preset_limit_or_error(self.user1)
-        self.assertIsNone(error_response)
+        PresetRecipe.ensure_can_add(self.user1)  # 例外が出ないこと
 
 
 class SharedRecipeManagerTestCase(TestCase):

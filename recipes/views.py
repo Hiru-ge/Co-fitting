@@ -6,10 +6,16 @@ from django.http import Http404
 from .models import PresetRecipe, PresetRecipeStep, SharedRecipe, SharedRecipeStep
 from Co_fitting.utils.response_helper import ResponseHelper
 from .forms import RecipeForm, SharedRecipeDataForm
+from .exceptions import RecipeError
 from django.views.generic import DeleteView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
 import json
+
+
+def error_response_from(error):
+    """RecipeErrorをJSONのエラーレスポンスに変換する"""
+    return ResponseHelper.create_error_response(error.error_type, error.message, error.status_code, error.details)
 
 
 def landing_page(request):
@@ -56,9 +62,9 @@ def mypage(request):
 @login_required
 def preset_create(request):
     if request.method == 'POST':
-        # プリセット上限チェック（Model層で実行）
-        error_response = PresetRecipe.check_preset_limit_or_error(request.user)
-        if error_response:
+        try:
+            PresetRecipe.ensure_can_add(request.user)
+        except RecipeError:
             messages.error(request, "エラー：プリセットレシピ上限を超過しています")
             recipe_form = RecipeForm()
             return render(request, 'recipes/preset_create.html', {'recipe_form': recipe_form})
@@ -127,10 +133,10 @@ class PresetDeleteView(LoginRequiredMixin, DeleteView):
 def create_shared_recipe(request):
     user = request.user
 
-    # 共有レシピ上限チェック（Model層で実行）
-    error_response = SharedRecipe.check_share_limit_or_error(user)
-    if error_response:
-        return error_response
+    try:
+        SharedRecipe.ensure_can_share(user)
+    except RecipeError as error:
+        return error_response_from(error)
 
     try:
         recipe_data = json.loads(request.body)
@@ -164,16 +170,11 @@ def add_shared_recipe_to_preset(request, token):
             'ログインが必要です。マイプリセットに追加するにはログインしてください。'
         )
 
-    shared_recipe, error_response = SharedRecipe.get_shared_recipe_or_error(token)
-    if error_response:
-        return error_response
-
-    user = request.user
-
-    # 共有レシピをプリセットとして複製（Model層で実行）
-    new_recipe, error_response = SharedRecipe.copy_to_preset(shared_recipe, user)
-    if error_response:
-        return error_response
+    try:
+        shared_recipe = SharedRecipe.get_by_token_or_raise(token)
+        new_recipe = SharedRecipe.copy_to_preset(shared_recipe, request.user)
+    except RecipeError as error:
+        return error_response_from(error)
 
     return ResponseHelper.create_success_response(
         'レシピをマイプリセットに追加しました。',
@@ -191,8 +192,11 @@ def shared_recipe_ogp(request, token):
 @require_GET
 @login_required
 def get_user_shared_recipes(request):
-    # ユーザーの共有レシピ一覧データを取得（Model層で実行）
-    return SharedRecipe.get_user_shared_recipes_data(request.user)
+    try:
+        shared_recipes = SharedRecipe.list_for_user(request.user)
+    except Exception:
+        return ResponseHelper.create_server_error_response('共有レシピ一覧の取得に失敗しました。')
+    return ResponseHelper.create_data_response({'shared_recipes': shared_recipes})
 
 
 @require_POST
@@ -201,10 +205,7 @@ def share_preset_recipe(request, recipe_id):
     try:
         recipe = get_object_or_404(PresetRecipe, id=recipe_id, created_by=request.user)
 
-        # 共有レシピ上限チェック（Model層で実行）
-        error_response = SharedRecipe.check_share_limit_or_error(request.user)
-        if error_response:
-            return error_response
+        SharedRecipe.ensure_can_share(request.user)
 
         # レシピデータを準備（Model層で実行）
         recipe_data = recipe.to_dict()
@@ -218,6 +219,8 @@ def share_preset_recipe(request, recipe_id):
                 'access_token': shared_recipe.access_token,
             }
         )
+    except RecipeError as error:
+        return error_response_from(error)
     except Exception:
         return ResponseHelper.create_server_error_response('プリセットの共有に失敗しました。')
 
@@ -229,8 +232,11 @@ def delete_shared_recipe(request, token):
     if not shared_recipe or shared_recipe.created_by != request.user:
         return ResponseHelper.create_not_found_error_response('共有レシピが見つかりません。')
 
-    # 共有レシピと画像ファイルを削除（Model層で実行）
-    return SharedRecipe.delete_with_image(shared_recipe)
+    try:
+        shared_recipe.delete()
+    except Exception:
+        return ResponseHelper.create_error_response('delete_failed', '共有レシピの削除に失敗しました。', 500)
+    return ResponseHelper.create_success_response('共有レシピを削除しました。')
 
 
 @login_required
@@ -259,9 +265,10 @@ def shared_recipe_edit(request, token):
 
 @require_GET
 def retrieve_shared_recipe(request, token):
-    shared_recipe, error_response = SharedRecipe.get_shared_recipe_or_error(token)
-    if error_response:
-        return error_response
+    try:
+        shared_recipe = SharedRecipe.get_by_token_or_raise(token)
+    except RecipeError as error:
+        return error_response_from(error)
 
     # モデルメソッドを使用してレスポンスデータを構築
     return ResponseHelper.create_data_response(shared_recipe.to_dict())
