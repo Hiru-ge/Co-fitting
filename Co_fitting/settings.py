@@ -45,6 +45,7 @@ SILENCED_SYSTEM_CHECKS = env.list('SILENCED_SYSTEM_CHECKS', default=[])
 # Application definition
 
 INSTALLED_APPS = [
+    # 管理画面は公開していない。操作ログのテーブルがUserを参照するため、アプリは残す
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
