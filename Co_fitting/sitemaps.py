@@ -5,7 +5,6 @@ Django Sitemap Frameworkを使用して、検索エンジン向けのサイト�
 """
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
-from recipes.models import SharedRecipe
 
 
 class StaticViewSitemap(Sitemap):
@@ -26,23 +25,7 @@ class StaticViewSitemap(Sitemap):
         return reverse(item)
 
 
-class SharedRecipeSitemap(Sitemap):
-    """共有レシピ用のサイトマップ"""
-    priority = 0.5
-    changefreq = 'never'
-    protocol = 'https'
-
-    def items(self):
-        return SharedRecipe.objects.all().order_by('-created_at')
-
-    def location(self, obj):
-        return reverse('recipes:shared_recipe_ogp', kwargs={'token': obj.access_token})
-
-    def lastmod(self, obj):
-        return obj.created_at
-
-
+# 共有レシピは載せない。URLを知っている人だけが見られる前提で共有されるため
 sitemaps = {
     'static': StaticViewSitemap,
-    'shared_recipes': SharedRecipeSitemap,
 }

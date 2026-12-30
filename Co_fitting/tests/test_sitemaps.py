@@ -29,8 +29,8 @@ class SitemapTests(TestCase):
         # プライバシーポリシー
         self.assertIn('/articles/privacy-policy/', content)
 
-    def test_sitemap_contains_shared_recipes(self):
-        """サイトマップに共有レシピが含まれること"""
+    def test_sitemap_does_not_contain_shared_recipes(self):
+        """サイトマップに共有レシピのトークンが載らないこと"""
         # テストユーザーを作成
         user = create_test_user()
 
@@ -55,8 +55,8 @@ class SitemapTests(TestCase):
         response = self.client.get('/sitemap.xml')
         content = response.content.decode('utf-8')
 
-        # 共有レシピのURLが含まれること
-        self.assertIn('/recipes/share/test_token_12345678/', content)
+        # 共有レシピのURLが含まれないこと
+        self.assertNotIn('test_token_12345678', content)
 
 
 class RobotsTxtTests(TestCase):
