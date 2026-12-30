@@ -59,6 +59,22 @@ class SignUpTestCase(TestCase):
         self.assertFalse(User.objects.filter(username='newuser').exists())
         self.assertEqual(mail.outbox[0].subject, 'このメールアドレスは登録済みです')
 
+    @patch("django_recaptcha.fields.client.submit")
+    def test_unconfirmed_signup_can_be_replaced(self, mocked_submit):
+        """未確認の登録があるアドレスでも、後から登録し直せる"""
+        mocked_submit.return_value = RecaptchaResponse(is_valid=True)
+        create_test_user(username='squatter', email='test@example.com', is_active=False)
+
+        self.client.post(self.signup_request_url, {
+            'username': 'owner',
+            'email': 'test@example.com',
+            'password1': 'securepassword123',
+            'password2': 'securepassword123',
+            'g-recaptcha-response': 'test'
+        })
+
+        self.assertEqual(User.objects.get(email='test@example.com').username, 'owner')
+
     def test_invalid_confirmation_link(self):
         """無効な確認リンクにアクセスした場合の挙動をテスト"""
         invalid_url = reverse('users:signup_confirm', kwargs={'uidb64': 'invalid', 'token': 'invalid', 'email': 'invalid'})

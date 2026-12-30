@@ -48,16 +48,17 @@ class UserManager(BaseUserManager):
         user.save()
         return user
 
-    @staticmethod
-    def change_user_email(user, new_email):
+    def change_user_email(self, user, new_email):
         """ユーザーのメールアドレスを変更"""
+        self.delete_unconfirmed(new_email)
         user.email = new_email
         user.save()
         return user
 
-    @staticmethod
-    def create_inactive_user_with_confirmation(form, request):
+    def create_inactive_user_with_confirmation(self, form, request):
         """非アクティブユーザーを作成して確認メールを送信"""
+        # 同じアドレスの未確認の登録は置き換える。持ち主が後から登録し直せるようにするため
+        self.delete_unconfirmed(form.cleaned_data["email"])
         user = form.save(commit=False)
         user.is_active = False
         form.save()
@@ -79,8 +80,12 @@ class UserManager(BaseUserManager):
         EmailService.send_email_change_confirmation_email(user, new_email, confirmation_link)
 
     def is_email_registered(self, email):
-        """そのメールアドレスのアカウントがあるか"""
-        return self.filter(email=email).exists()
+        """そのメールアドレスのアカウントがあるか。メール未確認のアカウントは数えない"""
+        return self.filter(email=email).exclude(is_active=False, last_login__isnull=True).exists()
+
+    def delete_unconfirmed(self, email):
+        """メール未確認のアカウントを削除して、そのアドレスを空ける"""
+        self.filter(email=email, is_active=False, last_login__isnull=True).delete()
 
     @staticmethod
     def send_already_registered_notice(email):

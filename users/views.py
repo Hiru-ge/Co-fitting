@@ -106,7 +106,7 @@ def email_change_confirm(request, uidb64, token, email):
     can_change_email = (
         user == request.user
         and decoded_email is not None
-        and not User.objects.filter(email=decoded_email).exists()
+        and not User.objects.is_email_registered(decoded_email)
     )
     if can_change_email:
         User.objects.change_user_email(user, decoded_email)
