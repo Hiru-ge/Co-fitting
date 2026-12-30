@@ -30,7 +30,7 @@ $(document).ready(function() {
                     });
                 }
 
-                const shareUrl = `/recipes/share/${response.access_token}/`;
+                const shareUrl = `${window.location.origin}/recipes/share/${response.access_token}/`;
                 shareToSocialMedia(shareUrl, { name: recipeName });
                 loadSharedRecipes();
             },
@@ -115,11 +115,11 @@ $(document).ready(function() {
             const recipeHtml = `
                 <div class="item shared-recipe-item" data-token="${recipe.access_token}">
                     <div class="recipe-info">
-                        <span class="recipe-name">${recipe.name}</span>
+                        <span class="recipe-name"></span>
                         <span class="recipe-date">作成日: ${new Date(recipe.created_at).toLocaleDateString('ja-JP')}</span>
                     </div>
                     <div class="button-parent">
-                        <button class="edit-share-name-btn" data-token="${recipe.access_token}" data-name="${recipe.name}">編集</button>
+                        <button class="edit-share-name-btn" data-token="${recipe.access_token}">編集</button>
                         <button class="delete-shared-recipe-btn" data-token="${recipe.access_token}">削除</button>
                         <button class="share-button" data-url="/recipes/share/${recipe.access_token}/" title="URLコピー">
                             <img src="/static/images/share-icon.png" alt="共有" />
@@ -127,7 +127,9 @@ $(document).ready(function() {
                     </div>
                 </div>
             `;
-            container.append(recipeHtml);
+            const item = $(recipeHtml);
+            item.find('.recipe-name').text(recipe.name);
+            container.append(item);
         });
     }
 

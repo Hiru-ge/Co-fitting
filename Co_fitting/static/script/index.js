@@ -403,7 +403,7 @@ $(document).ready(function() {
                     });
                 }
 
-                const shareUrl = `/recipes/share/${response.access_token}/`;
+                const shareUrl = `${window.location.origin}/recipes/share/${response.access_token}/`;
                 shareToSocialMedia(shareUrl, recipeData);
             },
             error: function(xhr) {
@@ -437,8 +437,10 @@ $(document).ready(function() {
             try {
                 await navigator.share(shareData);
             } catch (err) {
-                // ユーザーがキャンセルした場合やエラーの場合
-                fallbackToClipboard(shareUrl);
+                // キャンセル時は何もせず、それ以外のエラーはコピーに切り替える
+                if (err.name !== 'AbortError') {
+                    fallbackToClipboard(shareUrl);
+                }
             }
         } else {
             // Web Share API非対応ブラウザ
@@ -463,7 +465,7 @@ $(document).ready(function() {
     function showSharedRecipeModal(recipeData) {
         const content = `
             <div class="shared-recipe-details">
-                <h3>${recipeData.name}</h3>
+                <h3></h3>
                 <p><strong>豆量:</strong> <span>${recipeData.bean_g}g</span></p>
                 <p><strong>総湯量:</strong> <span>${recipeData.water_ml}ml</span></p>
                 ${recipeData.is_ice ? `<p><strong>氷量:</strong> <span>${recipeData.ice_g}g</span></p>` : ''}
@@ -475,7 +477,9 @@ $(document).ready(function() {
             </div>
         `;
 
-        ModalWindow.createAndShow('shared-recipe-modal', 'マイプリセットに追加しますか？', content);
+        const modal = ModalWindow.createAndShow('shared-recipe-modal', 'マイプリセットに追加しますか？', content);
+        // レシピ名は他人が入力した値なので、HTMLとして解釈させない
+        modal.find('.shared-recipe-details h3').text(recipeData.name);
     }
 
     // プリセット追加処理
