@@ -1326,7 +1326,7 @@ class SharedRecipeModelTestCase(TestCase):
         recipe_dict = shared_recipe.to_dict()
 
         self.assertEqual(recipe_dict['name'], '共有テストレシピ')
-        self.assertEqual(recipe_dict['shared_by_user'], self.user.username)
+        self.assertNotIn('shared_by_user', recipe_dict)
         self.assertTrue(recipe_dict['is_ice'])
         self.assertEqual(recipe_dict['ice_g'], 50.0)
         self.assertEqual(recipe_dict['len_steps'], 2)

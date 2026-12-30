@@ -336,7 +336,6 @@ class SharedRecipe(BaseRecipe):
 
     def add_specific_fields_to_dict(self, base_data):
         """共有レシピ固有のフィールドを辞書に追加するメソッド"""
-        base_data['shared_by_user'] = self.created_by.username
         base_data['created_at'] = self.created_at
         base_data['access_token'] = self.access_token
         return base_data
