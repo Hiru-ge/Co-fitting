@@ -81,13 +81,10 @@ class SignUpForm(UserCreationForm):
                 raise forms.ValidationError("このユーザー名は使用できません。")
         return username
 
-    def clean_email(self):
-        email = self.cleaned_data.get('email')
-        if email:
-            # メールアドレスの重複チェック
-            if User.objects.filter(email=email).exists():
-                raise forms.ValidationError("入力内容を確認してください。")
-        return email
+    def _get_validation_exclusions(self):
+        # モデルの一意性チェックもemailには行わない。エラーを返すと登録の有無が分かるため、
+        # 使用済みの場合の扱いはビューで決める
+        return super()._get_validation_exclusions() | {'email'}
 
     def clean_password1(self):
         password1 = self.cleaned_data.get('password1')

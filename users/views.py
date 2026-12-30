@@ -16,7 +16,12 @@ def signup_request(request):
     if request.method == "POST":
         form = SignUpForm(request.POST)
         if form.is_valid():
-            User.objects.create_inactive_user_with_confirmation(form, request)
+            # 使用済みかどうかで応答を変えない
+            email = form.cleaned_data["email"]
+            if User.objects.is_email_registered(email):
+                User.objects.send_already_registered_notice(email)
+            else:
+                User.objects.create_inactive_user_with_confirmation(form, request)
             messages.success(request, "確認メールを送信しました。登録メールアドレスの受信ボックスを確認してください。メールが届かない場合は、迷惑メールフォルダを確認してみてください。")
             return redirect("mypage")
     else:

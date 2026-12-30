@@ -43,17 +43,21 @@ class SignUpTestCase(TestCase):
         user = User.objects.get(username='testuser')
         self.assertTrue(user.is_active)
 
-    def test_duplicate_email_signup_fails(self):
-        """既存のメールアドレスでは登録できないことをテスト"""
+    @patch("django_recaptcha.fields.client.submit")
+    def test_duplicate_email_signup_is_not_revealed(self, mocked_submit):
+        """既存のメールアドレスでも同じ応答を返し、アカウントは作らない"""
+        mocked_submit.return_value = RecaptchaResponse(is_valid=True)
         create_test_user(username='existinguser', email='test@example.com', password='password123')
         response = self.client.post(self.signup_request_url, {
             'username': 'newuser',
             'email': 'test@example.com',
             'password1': 'securepassword123',
-            'password2': 'securepassword123'
+            'password2': 'securepassword123',
+            'g-recaptcha-response': 'test'
         })
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "入力内容を確認してください")
+        self.assertRedirects(response, reverse('mypage'), fetch_redirect_response=False)
+        self.assertFalse(User.objects.filter(username='newuser').exists())
+        self.assertEqual(mail.outbox[0].subject, 'このメールアドレスは登録済みです')
 
     def test_invalid_confirmation_link(self):
         """無効な確認リンクにアクセスした場合の挙動をテスト"""
@@ -523,7 +527,7 @@ class UserFormTestCase(BaseTestCase):
         self.assertIn('password2', form.fields)
 
     def test_signup_form_duplicate_email(self):
-        """重複するメールアドレスでサインアップフォームがエラーを返すことをテスト"""
+        """使用済みのメールアドレスでもemail欄のエラーにしない"""
         from .forms import SignUpForm
 
         form_data = {
@@ -535,8 +539,8 @@ class UserFormTestCase(BaseTestCase):
         }
 
         form = SignUpForm(data=form_data)
-        self.assertFalse(form.is_valid())
-        self.assertIn('email', form.errors)
+        self.assertFalse(form.is_valid())   # captchaが未解決のため
+        self.assertNotIn('email', form.errors)
 
     def test_signup_form_rejects_default_preset_username(self):
         """デフォルトプリセット用のユーザー名は大文字小文字を問わず登録できない"""
