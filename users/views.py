@@ -94,7 +94,12 @@ def email_change_confirm(request, uidb64, token, email):
     """メールアドレス変更の確認（リンクをクリック）"""
     user, decoded_email = SecurityUtils.verify_confirmation_tokens(uidb64, token, email)
 
-    can_change_email = user is not None and decoded_email is not None
+    # 申請した本人がログインしていて、変更先が未使用の場合だけ変更する
+    can_change_email = (
+        user == request.user
+        and decoded_email is not None
+        and not User.objects.filter(email=decoded_email).exists()
+    )
     if can_change_email:
         User.objects.change_user_email(user, decoded_email)
         messages.success(request, "メールアドレスを変更しました。")

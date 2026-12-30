@@ -1,6 +1,8 @@
 from django.test import TestCase, override_settings, RequestFactory
 from django.core import mail
 from django.urls import reverse
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 from unittest.mock import patch
 from django_recaptcha.client import RecaptchaResponse
 from django.contrib.sessions.middleware import SessionMiddleware
@@ -208,6 +210,54 @@ class EmailChangeTestCase(BaseTestCase):
         # 無効なリンクの場合はマイページにリダイレクトされることを確認
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, reverse('mypage'))
+
+    def request_email_change(self, new_email):
+        """変更を申請し、メール本文の確認URLを返す"""
+        self.client.post(self.email_change_url, {'email': new_email})
+        return next(line for line in mail.outbox[-1].body.split("\n") if "http" in line).strip()
+
+    def assert_email_unchanged(self):
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, 'test@example.com')
+
+    def test_confirmation_link_with_tampered_email_is_rejected(self):
+        """URLのメールアドレスを差し替えた場合は変更されない"""
+        url_parts = self.request_email_change('new@example.com').rstrip('/').split('/')
+        url_parts[-1] = urlsafe_base64_encode(force_bytes('attacker@example.com'))
+
+        self.client.get('/'.join(url_parts) + '/')
+
+        self.assert_email_unchanged()
+
+    def test_confirmation_link_opened_by_other_user_is_rejected(self):
+        """別のユーザーでログインして確認URLを開いた場合は変更されない"""
+        confirmation_url = self.request_email_change('new@example.com')
+        other = create_test_user(username='otheruser', email='other@example.com', password='password123')
+        self.client.force_login(other)
+
+        self.client.get(confirmation_url)
+
+        self.assert_email_unchanged()
+
+    def test_confirmation_token_cannot_reset_password(self):
+        """変更確認のトークンはパスワード再設定に使えない"""
+        url_parts = self.request_email_change('new@example.com').rstrip('/').split('/')
+        reset_url = reverse('users:password_reset_confirm', kwargs={'uidb64': url_parts[-3], 'token': url_parts[-2]})
+        self.client.logout()
+
+        response = self.client.get(reset_url, follow=True)
+
+        self.assertFalse(response.context['validlink'])
+
+    def test_confirmation_link_for_email_taken_after_request_is_rejected(self):
+        """申請後に他人が同じメールアドレスを登録した場合は変更されない"""
+        confirmation_url = self.request_email_change('new@example.com')
+        create_test_user(username='otheruser', email='new@example.com', password='password123')
+
+        response = self.client.get(confirmation_url)
+
+        self.assertRedirects(response, reverse('mypage'), fetch_redirect_response=False)
+        self.assert_email_unchanged()
 
 
 class PasswordChangeTestCase(BaseTestCase):

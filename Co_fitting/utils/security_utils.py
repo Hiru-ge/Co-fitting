@@ -1,8 +1,25 @@
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
-from django.contrib.auth.tokens import default_token_generator
+from django.contrib.auth.tokens import default_token_generator, PasswordResetTokenGenerator
 from django.urls import reverse
 from django.contrib.auth import get_user_model
+
+
+class EmailChangeTokenGenerator(PasswordResetTokenGenerator):
+    """
+    メールアドレス変更専用のトークン生成器
+
+    変更先アドレスをハッシュに含めて差し替えを防ぎ、
+    key_saltを分けてパスワード再設定などに流用できないようにする
+    """
+    key_salt = 'Co_fitting.utils.security_utils.EmailChangeTokenGenerator'
+
+    def __init__(self, new_email):
+        super().__init__()
+        self.new_email = new_email
+
+    def _make_hash_value(self, user, timestamp):
+        return f'{super()._make_hash_value(user, timestamp)}{self.new_email}'
 
 
 class SecurityUtils:
@@ -22,7 +39,8 @@ class SecurityUtils:
     def generate_confirmation_tokens(user, request, url_name, email=None):
         """確認用のトークンを生成"""
         uid = urlsafe_base64_encode(force_bytes(user.pk))
-        token = default_token_generator.make_token(user)
+        generator = EmailChangeTokenGenerator(email) if email else default_token_generator
+        token = generator.make_token(user)
 
         # メールアドレスを決定（指定されていない場合はユーザーのメールアドレス）
         target_email = email or user.email
@@ -48,16 +66,17 @@ class SecurityUtils:
         except (TypeError, ValueError, OverflowError, User.DoesNotExist):
             return (None, None) if email else None
 
-        if not default_token_generator.check_token(user, token):
-            return (None, None) if email else None
-
         if email:
             # メールアドレス変更用の場合
             try:
                 decoded_email = force_str(urlsafe_base64_decode(email))
-                return user, decoded_email
             except (TypeError, ValueError, OverflowError):
                 return None, None
-        else:
-            # サインアップ用の場合
-            return user
+            if not EmailChangeTokenGenerator(decoded_email).check_token(user, token):
+                return None, None
+            return user, decoded_email
+
+        # サインアップ用の場合
+        if not default_token_generator.check_token(user, token):
+            return None
+        return user

@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
 from django.contrib.auth.tokens import default_token_generator
-from Co_fitting.utils.security_utils import SecurityUtils
+from Co_fitting.utils.security_utils import SecurityUtils, EmailChangeTokenGenerator
 from Co_fitting.tests.helpers import create_test_user, BaseTestCase
 
 User = get_user_model()
@@ -146,8 +146,8 @@ class SecurityUtilsTestCase(BaseTestCase):
         """メールアドレスパラメータ付きでの確認トークン検証テスト"""
         # Django 3.x以降、urlsafe_base64_encodeは文字列を返すので.decode()は不要
         uid = urlsafe_base64_encode(force_bytes(self.user.pk))
-        token = default_token_generator.make_token(self.user)
         new_email = 'newemail@example.com'
+        token = EmailChangeTokenGenerator(new_email).make_token(self.user)
         encoded_email = urlsafe_base64_encode(force_bytes(new_email))
 
         verified_user, decoded_email = SecurityUtils.verify_confirmation_tokens(
