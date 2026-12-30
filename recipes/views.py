@@ -3,7 +3,7 @@ from django.views.decorators.http import require_POST, require_GET, require_http
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
-from .models import PresetRecipe, PresetRecipeStep, SharedRecipe
+from .models import PresetRecipe, PresetRecipeStep, SharedRecipe, SharedRecipeStep
 from Co_fitting.utils.response_helper import ResponseHelper
 from .forms import RecipeForm, SharedRecipeDataForm
 from django.views.generic import DeleteView

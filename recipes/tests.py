@@ -1901,3 +1901,33 @@ class RecipeApiCsrfTestCase(TestCase):
         )
 
         self.assertEqual(response.status_code, 404)
+
+
+class SharedRecipeEditViewTestCase(TestCase):
+    """共有レシピの編集画面"""
+
+    def setUp(self):
+        self.user = create_test_user()
+        self.client.force_login(self.user)
+        self.recipe = create_test_shared_recipe(self.user)
+        self.url = reverse('recipes:shared_recipe_edit', args=[self.recipe.access_token])
+
+    def test_edit_page_is_displayed(self):
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+
+    def test_recipe_is_updated(self):
+        form_data = create_form_data(name='編集後', len_steps=2, bean_g=25)
+        form_data.update({'step1_water': 40, 'step2_water': 300})
+
+        response = self.client.post(self.url, form_data)
+
+        self.assertEqual(response.status_code, 302)
+        self.recipe.refresh_from_db()
+        self.assertEqual(self.recipe.name, '編集後')
+        self.assertEqual(SharedRecipeStep.objects.filter(recipe=self.recipe).count(), 2)
+
+    def test_invalid_input_shows_the_form_again(self):
+        response = self.client.post(self.url, create_form_data(name='', len_steps=2, bean_g=25))
+
+        self.assertEqual(response.status_code, 200)
+
