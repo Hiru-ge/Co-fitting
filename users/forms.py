@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, UserCreationForm
+from django.contrib.auth.password_validation import validate_password
 from .models import User
 from django_recaptcha.fields import ReCaptchaField
 from django_recaptcha.widgets import ReCaptchaV2Checkbox
@@ -184,6 +185,9 @@ class PasswordChangeForm(forms.Form):
                 raise forms.ValidationError("パスワードには英字を含めてください。")
             if not re.search(r'[0-9]', new_password1):
                 raise forms.ValidationError("パスワードには数字を含めてください。")
+
+            # 新規登録や再設定と同じ検査（よくあるパスワード、登録情報との類似）
+            validate_password(new_password1, self.user)
         return new_password1
 
     def clean_new_password2(self):

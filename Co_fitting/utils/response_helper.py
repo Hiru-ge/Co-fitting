@@ -41,6 +41,20 @@ class ResponseHelper:
         }, status=400)
 
     @staticmethod
+    def create_form_error_response(form_errors):
+        """
+        フォームの最初のエラー文を、画面にそのまま出せる形で返す
+
+        mypage.jsは'error'の値を表示するため、そこに文章を入れる
+        """
+        message = next(iter(form_errors.values()))[0]
+        return JsonResponse({
+            'error': message,
+            'message': message,
+            'errors': form_errors
+        }, status=400)
+
+    @staticmethod
     def create_authentication_error_response(message="認証が必要です。"):
         """認証エラーレスポンスを作成"""
         return JsonResponse({

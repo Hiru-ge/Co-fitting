@@ -357,6 +357,19 @@ class PasswordChangeTestCase(BaseTestCase):
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("oldpassword123"))  # パスワードが変更されていないか確認
 
+    def test_password_change_rejects_common_password(self):
+        """よくあるパスワードには変更できない"""
+        response = self.client.post(self.password_change_url, {
+            "old_password": "oldpassword123",
+            "new_password1": "password1",
+            "new_password2": "password1",
+        })
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('一般的', response.json()['error'])
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("oldpassword123"))
+
     def test_login_with_new_password_after_change(self):
         """変更後、新しいパスワードでログインできるか"""
         # まずパスワード変更

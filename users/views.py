@@ -148,7 +148,7 @@ def password_change_api(request):
                 {'redirect_url': settings.LOGIN_URL}
             )
         else:
-            return ResponseHelper.create_validation_error_response(form.errors)
+            return ResponseHelper.create_form_error_response(form.errors)
 
     return ResponseHelper.create_error_response('invalid_request', '無効なリクエストです。')
 
