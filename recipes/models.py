@@ -121,36 +121,6 @@ class BaseRecipeStep(models.Model):
         abstract = True
         ordering = ['step_number']
 
-    @property
-    def pour_ml_this_step(self):
-        """このステップでの注湯量を計算する"""
-        if self.step_number == 1:
-            return self.total_water_ml_this_step
-
-        # 前のステップの累積湯量を取得
-        previous_step = self.__class__.objects.filter(
-            recipe=self.recipe,
-            step_number=self.step_number - 1
-        ).first()
-
-        if previous_step:
-            return self.total_water_ml_this_step - previous_step.total_water_ml_this_step
-
-        return self.total_water_ml_this_step
-
-    @property
-    def cumulative_water_ml(self):
-        """このステップまでの累積湯量を計算する"""
-        cumulative = 0
-        for step_number in range(1, self.step_number + 1):
-            step = self.__class__.objects.filter(
-                recipe=self.recipe,
-                step_number=step_number
-            ).first()
-            if step:
-                cumulative += step.pour_ml_this_step
-        return cumulative
-
 
 class PresetRecipe(BaseRecipe):
     """プリセットレシピ"""
