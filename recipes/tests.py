@@ -1972,3 +1972,19 @@ class PresetStepValidationTestCase(TestCase):
 
         self.assertEqual(response.status_code, 302)
 
+
+
+class RecipeFormDataToSaveTestCase(TestCase):
+    """保存するデータが検査した値と一致すること"""
+
+    def test_surrounding_whitespace_is_not_saved(self):
+        """前後に大量の空白を足しても、そのまま保存されない"""
+        from recipes.forms import RecipeForm
+
+        form = RecipeForm(data={
+            'name': 'レシピ', 'len_steps': 1, 'bean_g': 20, 'memo': ' ' * 10000 + 'メモ',
+            'step1_minute': 0, 'step1_second': 0, 'step1_water': 100,
+        })
+
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.data_to_save()['memo'], 'メモ')

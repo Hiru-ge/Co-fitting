@@ -79,6 +79,19 @@ class RecipeForm(forms.ModelForm):
 
         return cleaned_data
 
+    def data_to_save(self):
+        """
+        保存に使うデータを返す
+
+        文字列は前後の空白を除いた後の値で長さを検査しているため、保存するのもその値にする
+        """
+        data = {key: self.data[key] for key in self.data}
+        for field in ('name', 'memo'):
+            if field in data:
+                data[field] = self.cleaned_data[field]
+        data.update(self.step_data)
+        return data
+
     def clean_memo(self):
         memo = self.cleaned_data.get('memo')
         if memo and len(memo) > 300:
