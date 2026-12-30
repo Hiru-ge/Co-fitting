@@ -14,6 +14,7 @@ from pathlib import Path
 import os
 import environ
 import sys
+from Co_fitting.utils.database_ssl import database_ssl_options
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -26,6 +27,7 @@ env = environ.Env(
     DATABASE_HOST=(str, "localhost"),
     DATABASE_PORT=(str, "3306"),
     DATABASE_SSL_MODE=(str, ""),
+    DATABASE_SSL_CA=(str, ""),
     STATIC_URL=(str, "/static/"),
     STATIC_ROOT=(str, str(BASE_DIR / "staticfiles")),
     FORCE_SSL_REDIRECT=(bool, True),
@@ -111,11 +113,8 @@ LOGOUT_REDIRECT_URL = '/users/login/'
 
 database_options = {
     'charset': 'utf8mb4',
+    **database_ssl_options(env('DATABASE_HOST'), env('DATABASE_SSL_MODE'), env('DATABASE_SSL_CA')),
 }
-
-database_ssl_mode = env('DATABASE_SSL_MODE')
-if database_ssl_mode:
-    database_options['ssl_mode'] = database_ssl_mode
 
 DATABASES = {
     'default': {
