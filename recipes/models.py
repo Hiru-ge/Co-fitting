@@ -131,7 +131,7 @@ class PresetRecipe(BaseRecipe):
     @classmethod
     def default_presets(cls):
         """デフォルトプリセットを取得"""
-        default_user = User.objects.get(username='DefaultPreset')
+        default_user = User.objects.get(username=AppConstants.DEFAULT_PRESET_USERNAME)
         return cls.objects.filter(created_by=default_user)
 
     @classmethod

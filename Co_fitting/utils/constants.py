@@ -4,6 +4,9 @@ class AppConstants:
     PRESET_LIMIT = 5
     SHARE_LIMIT = 5
 
+    # デフォルトプリセットを持つユーザーの名前。この名前では新規登録できない
+    DEFAULT_PRESET_USERNAME = 'DefaultPreset'
+
     # トークン設定
     TOKEN_LENGTH = 16
 

@@ -534,6 +534,15 @@ class UserFormTestCase(BaseTestCase):
         self.assertFalse(form.is_valid())
         self.assertIn('email', form.errors)
 
+    def test_signup_form_rejects_default_preset_username(self):
+        """デフォルトプリセット用のユーザー名は大文字小文字を問わず登録できない"""
+        from .forms import SignUpForm
+
+        for username in ('DefaultPreset', 'defaultpreset'):
+            form = SignUpForm(data={'username': username, 'email': 'new@example.com'})
+            self.assertFalse(form.is_valid())
+            self.assertIn('username', form.errors)
+
     def test_signup_form_password_mismatch(self):
         """パスワードが一致しない場合にサインアップフォームがエラーを返すことをテスト"""
         from .forms import SignUpForm

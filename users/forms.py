@@ -4,6 +4,7 @@ from .models import User
 from django_recaptcha.fields import ReCaptchaField
 from django_recaptcha.widgets import ReCaptchaV2Checkbox
 import re
+from Co_fitting.utils.constants import AppConstants
 
 
 class LoginForm(AuthenticationForm):
@@ -74,6 +75,10 @@ class SignUpForm(UserCreationForm):
             # ユーザー名の文字制限（英数字とアンダースコアのみ）
             if not re.match(r'^[a-zA-Z0-9_]+$', username):
                 raise forms.ValidationError("ユーザー名は英数字とアンダースコアのみ使用できます。")
+
+            # DBの照合順序は大文字小文字を区別しないため、区別せずに拒否する
+            if username.lower() == AppConstants.DEFAULT_PRESET_USERNAME.lower():
+                raise forms.ValidationError("このユーザー名は使用できません。")
         return username
 
     def clean_email(self):
