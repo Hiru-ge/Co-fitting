@@ -296,6 +296,16 @@ class EmailChangeTestCase(BaseTestCase):
 
         self.assert_email_unchanged()
 
+    def test_token_is_not_valid_for_shifted_address_boundary(self):
+        """現在と変更先のアドレスの境目をずらしても、同じトークンは使えない"""
+        from Co_fitting.utils.security_utils import EmailChangeTokenGenerator
+
+        self.user.email = 'a@example.co'
+        token = EmailChangeTokenGenerator('mvictim@example.com').make_token(self.user)
+        self.user.email = 'a@example.com'
+
+        self.assertFalse(EmailChangeTokenGenerator('victim@example.com').check_token(self.user, token))
+
     def test_confirmation_token_cannot_reset_password(self):
         """変更確認のトークンはパスワード再設定に使えない"""
         url_parts = self.request_email_change('new@example.com').rstrip('/').split('/')

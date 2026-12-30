@@ -1,4 +1,5 @@
 import ipaddress
+import json
 
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
@@ -22,7 +23,8 @@ class EmailChangeTokenGenerator(PasswordResetTokenGenerator):
         self.new_email = new_email
 
     def _make_hash_value(self, user, timestamp):
-        return f'{super()._make_hash_value(user, timestamp)}{self.new_email}'
+        # 区切りなしで連結すると、別の組み合わせが同じ値になるため、JSONにする
+        return json.dumps([super()._make_hash_value(user, timestamp), self.new_email])
 
 
 class SecurityUtils:
